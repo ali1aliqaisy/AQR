@@ -1,0 +1,2728 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0">
+<meta name="theme-color" content="#0d1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مبدعي بغداد">
+<title>نظام شركة مبدعي بغداد للأعلانات والانتاج الفني</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/sql-wasm.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root {
+  --bg:#07080f; --surface:#0d1117; --surface2:#131a24; --border:#1e2d42;
+  --accent:#e8a045; --accent2:#f5c27a; --green:#22c55e; --red:#ef4444;
+  --yellow:#f59e0b; --purple:#a855f7; --cyan:#06b6d4; --pink:#ec4899;
+  --text:#e2e8f0; --muted:#94a3b8; --radius:14px; --font:'Tajawal',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:17px;min-height:100vh}
+
+#loadingScreen{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;z-index:9999;gap:20px}
+.loading-spinner{width:52px;height:52px;border:4px solid var(--border);border-top-color:var(--accent);
+  border-radius:50%;animation:spin 0.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-size:16px;color:var(--muted);font-weight:600}
+
+#loginPage{min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 70% 30%,#5c3a0833 0%,transparent 60%),
+             radial-gradient(ellipse at 20% 80%,#1a0e2233 0%,transparent 60%),var(--bg)}
+.login-box{background:var(--surface);border:1px solid var(--border);border-radius:22px;
+  padding:52px 44px;width:440px;box-shadow:0 40px 100px #00000099}
+.login-logo{text-align:center;margin-bottom:36px}
+.login-logo .icon{font-size:56px;display:block;margin-bottom:14px}
+.login-logo h1{font-size:27px;font-weight:900;color:var(--accent2)}
+.login-logo p{font-size:15px;color:var(--muted);margin-top:5px}
+.pin-pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 14px}
+.pin-key{min-height:56px;border:1px solid var(--border);border-radius:14px;background:linear-gradient(180deg,var(--surface2),#17140f);
+  color:var(--text);font-family:var(--font);font-size:22px;font-weight:900;cursor:pointer;transition:transform .15s,border-color .15s,background .15s}
+.pin-key:hover{border-color:var(--accent);transform:translateY(-1px)}
+.pin-key:active{transform:scale(.98)}
+.pin-key.action{font-size:14px;font-weight:800}
+.pin-key.enter{background:linear-gradient(180deg,var(--accent),#b77a22);color:#000}
+.pin-hint{font-size:12px;color:var(--muted);text-align:center;margin-top:-4px}
+
+.field{margin-bottom:18px}
+.field label{display:block;font-size:15px;font-weight:700;color:var(--muted);margin-bottom:8px}
+.field input,.field select{width:100%;background:var(--surface2);border:1.5px solid var(--border);
+  border-radius:11px;padding:13px 16px;font-family:var(--font);font-size:16px;color:var(--text);
+  outline:none;transition:border-color .2s}
+.field input:focus,.field select:focus{border-color:var(--accent)}
+select option{background:var(--surface2)}
+textarea{width:100%;background:var(--surface2);border:1.5px solid var(--border);border-radius:11px;
+  padding:13px 16px;font-family:var(--font);font-size:14px;color:var(--text);outline:none;
+  resize:vertical;min-height:120px;transition:border-color .2s}
+textarea:focus{border-color:var(--accent)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;
+  border:none;border-radius:10px;font-family:var(--font);font-size:15px;font-weight:700;cursor:pointer;transition:all .2s}
+.btn-primary{background:var(--accent);color:#000;width:100%;font-size:17px;padding:15px;border-radius:12px}
+.btn-primary:hover{background:#d4903a;transform:translateY(-1px)}
+.btn-success{background:var(--green);color:#fff}.btn-success:hover{background:#16a34a}
+.btn-danger{background:var(--red);color:#fff}.btn-danger:hover{background:#dc2626}
+.btn-warning{background:var(--yellow);color:#000}.btn-warning:hover{background:#d97706}
+.btn-purple{background:var(--purple);color:#fff}.btn-purple:hover{background:#9333ea}
+.btn-cyan{background:var(--cyan);color:#000}.btn-cyan:hover{background:#0891b2}
+.btn-pink{background:var(--pink);color:#fff}.btn-pink:hover{background:#db2777}
+.btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}.btn-ghost:hover{background:var(--border)}
+.btn-sm{padding:7px 13px;font-size:13px;border-radius:8px}
+
+#appPage{display:flex;min-height:100vh}
+.sidebar{width:275px;background:var(--surface);border-left:1px solid var(--border);
+  display:flex;flex-direction:column;padding:20px 14px;gap:3px;
+  position:fixed;right:0;top:0;bottom:0;z-index:10;overflow-y:auto}
+.sidebar-header{padding:8px 10px 18px;border-bottom:1px solid var(--border);margin-bottom:10px}
+.co-name{font-size:15px;font-weight:900;color:var(--accent2)}
+.user-sub{font-size:13px;color:var(--muted);margin-top:4px}
+.role-tag{display:inline-block;margin-top:6px;font-size:11px;font-weight:800;
+  padding:3px 10px;border-radius:20px;background:#3b1f02;color:var(--accent2);border:1px solid var(--accent)}
+.nav-btn{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:10px;
+  background:transparent;border:none;color:var(--muted);font-family:var(--font);font-size:15px;
+  font-weight:600;cursor:pointer;transition:all .2s;width:100%;text-align:right}
+.nav-btn:hover{background:var(--surface2);color:var(--text)}
+.nav-btn.active{background:var(--accent);color:#000}
+.nav-btn .ni{font-size:18px}
+.nav-sep{height:1px;background:var(--border);margin:8px 0}
+.sidebar-footer{margin-top:auto;border-top:1px solid var(--border);padding-top:14px}
+.main{flex:1;margin-right:275px;padding:32px;min-height:100vh}
+
+.page-header{margin-bottom:26px}
+.page-header h2{font-size:28px;font-weight:900}
+.page-header p{color:var(--muted);font-size:15px;margin-top:4px}
+
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:16px;margin-bottom:24px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:20px 22px;display:flex;align-items:center;gap:14px;transition:border-color .2s}
+.stat-card:hover{border-color:var(--accent)}
+.stat-icon{font-size:32px;width:54px;height:54px;display:flex;align-items:center;justify-content:center;
+  background:var(--surface2);border-radius:12px;flex-shrink:0}
+.stat-info .lbl{font-size:13px;color:var(--muted);font-weight:600}
+.stat-info .val{font-size:24px;font-weight:900;color:var(--accent2);line-height:1.2}
+
+.section-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:22px}
+.sc-header{padding:16px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.sc-header h3{font-size:17px;font-weight:800}
+.row{padding:14px 22px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:14px;transition:background .15s}
+.row:last-child{border-bottom:none}
+.row:hover{background:var(--surface2)}
+.row-info .name{font-size:16px;font-weight:700}
+.row-info .sub{font-size:13px;color:var(--muted);margin-top:3px}
+.row-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex-shrink:0}
+
+.form-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:26px;margin-bottom:22px}
+.form-card h3{font-size:17px;font-weight:800;margin-bottom:18px;padding-bottom:13px;border-bottom:1px solid var(--border)}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.fg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:16px}
+.fg1{display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:16px}
+.fg4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px;margin-bottom:16px}
+
+.badge{padding:4px 12px;border-radius:20px;font-size:13px;font-weight:700;white-space:nowrap}
+.bg-green{background:#166534;color:#86efac} .bg-yellow{background:#78350f;color:#fde68a}
+.bg-red{background:#7f1d1d;color:#fca5a5}   .bg-blue{background:#1e3a5f;color:#93c5fd}
+.bg-purple{background:#4a1d96;color:#c4b5fd}.bg-cyan{background:#164e63;color:#a5f3fc}
+.bg-gray{background:#1e293b;color:#94a3b8}  .bg-orange{background:#7c2d12;color:#fdba74}
+.bg-pink{background:#831843;color:#fbcfe8}  .bg-gold{background:#78350f;color:#fde68a}
+
+.perm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:12px}
+.perm-item{display:flex;align-items:center;gap:10px;padding:11px 14px;background:var(--surface2);
+  border:1.5px solid var(--border);border-radius:10px;cursor:pointer;transition:all .2s;user-select:none}
+.perm-item.on{border-color:var(--accent);background:#3b1f02}
+.perm-icon-s{font-size:20px}
+.perm-label{font-size:14px;font-weight:700;flex:1}
+.perm-toggle{width:20px;height:20px;border-radius:5px;border:2px solid var(--border);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px;transition:all .2s}
+.perm-item.on .perm-toggle{background:var(--accent);border-color:var(--accent);color:#000}
+
+.search-bar{background:var(--surface2);border:1.5px solid var(--border);border-radius:10px;
+  padding:11px 15px;font-family:var(--font);font-size:15px;color:var(--text);outline:none;transition:border-color .2s}
+.search-bar:focus{border-color:var(--accent)}
+.hidden{display:none!important}
+.empty-state{padding:48px;text-align:center;color:var(--muted)}
+.empty-state .ei{font-size:48px;margin-bottom:12px}
+.empty-state p{font-size:16px}
+.id-badge{font-size:11px;font-weight:700;background:var(--surface2);border:1px solid var(--border);
+  padding:2px 8px;border-radius:5px;color:var(--muted);font-family:monospace}
+.tab-bar{display:flex;gap:4px;margin-bottom:20px;border-bottom:1px solid var(--border)}
+.tab-btn{padding:10px 18px;border:none;background:transparent;color:var(--muted);font-family:var(--font);
+  font-size:14px;font-weight:700;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .2s}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--accent2);border-bottom-color:var(--accent)}
+.divider{height:1px;background:var(--border);margin:14px 0}
+
+.alert{position:fixed;top:24px;left:50%;transform:translateX(-50%) translateY(-100px);
+  background:var(--green);color:#fff;padding:13px 28px;border-radius:12px;font-size:15px;
+  font-weight:700;z-index:9999;transition:transform .3s ease;box-shadow:0 8px 30px #00000055}
+.alert.show{transform:translateX(-50%) translateY(0)}
+.alert.error{background:var(--red)}
+
+.modal-overlay{position:fixed;inset:0;background:#00000099;z-index:200;display:flex;
+  align-items:center;justify-content:center;padding:20px}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:18px;
+  padding:32px;width:650px;max-width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 40px 80px #00000077}
+.modal h3{font-size:20px;font-weight:900;margin-bottom:22px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+
+.emp-avatar{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;
+  justify-content:center;font-size:22px;flex-shrink:0;font-weight:900}
+.status-dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-left:5px;vertical-align:middle}
+.dot-on{background:var(--green)} .dot-off{background:var(--red)}
+
+/* SQL CONSOLE */
+.sql-output{background:#0a0d14;border:1px solid var(--border);border-radius:10px;padding:16px;
+  font-family:monospace;font-size:13px;color:#a5f3fc;max-height:300px;overflow-y:auto;white-space:pre-wrap;
+  line-height:1.6;margin-top:14px}
+.sql-table{width:100%;border-collapse:collapse;font-size:13px;font-family:monospace}
+.sql-table th{background:var(--surface2);color:var(--accent2);padding:8px 12px;text-align:right;
+  font-weight:700;border-bottom:1px solid var(--border)}
+.sql-table td{padding:8px 12px;border-bottom:1px solid var(--border);color:var(--text)}
+.sql-table tr:last-child td{border-bottom:none}
+.sql-table tr:hover td{background:var(--surface2)}
+.schema-badge{display:inline-block;padding:2px 8px;background:#3b1f02;color:var(--accent2);
+  border-radius:4px;font-size:12px;font-family:monospace;margin:2px}
+
+/* SALARY CARD */
+.salary-summary{background:linear-gradient(135deg,#1a0e02,#0d1117);border:1px solid var(--accent);
+  border-radius:16px;padding:24px;margin-bottom:20px}
+.salary-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;
+  border-bottom:1px solid var(--border);font-size:15px}
+.salary-row:last-child{border-bottom:none;margin-top:8px;padding-top:12px;font-size:18px;font-weight:900}
+.salary-plus{color:var(--green)}
+.salary-minus{color:var(--red)}
+.salary-total{color:var(--accent2)}
+.project-card{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px;transition:border-color .2s}
+.project-card:hover{border-color:var(--accent)}
+.progress-bar{background:var(--border);border-radius:20px;height:8px;overflow:hidden;margin-top:6px}
+.progress-fill{height:100%;border-radius:20px;transition:width .5s}
+
+
+/* INTERFACE SWITCHER */
+.interface-switcher{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.interface-btn{flex:1;min-width:110px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);
+  background:var(--surface2);color:var(--text);font-family:var(--font);font-size:13px;font-weight:800;cursor:pointer;transition:all .2s}
+.interface-btn:hover{transform:translateY(-1px);border-color:var(--accent)}
+.interface-btn.active{background:var(--accent);color:#000;border-color:var(--accent)}
+.login-tools{display:flex;justify-content:center;margin-top:14px}
+
+body[data-ui="neo"]{
+  --bg:#f3f6fb; --surface:#ffffff; --surface2:#eef3fb; --border:#d7e1ef;
+  --accent:#2563eb; --accent2:#1d4ed8; --green:#16a34a; --red:#dc2626;
+  --yellow:#ca8a04; --purple:#7c3aed; --cyan:#0891b2; --pink:#db2777;
+  --text:#0f172a; --muted:#64748b; --radius:18px;
+}
+body[data-ui="neo"] #loginPage{
+  background:radial-gradient(ellipse at 70% 20%,#93c5fd55 0%,transparent 55%),
+             radial-gradient(ellipse at 15% 85%,#c4b5fd55 0%,transparent 55%),
+             linear-gradient(135deg,#eff6ff 0%,#f8fafc 45%,#eef2ff 100%);
+}
+body[data-ui="neo"] .login-box,
+body[data-ui="neo"] .section-card,
+body[data-ui="neo"] .form-card,
+body[data-ui="neo"] .stat-card,
+body[data-ui="neo"] .modal{
+  box-shadow:0 18px 45px rgba(37,99,235,.08);
+}
+body[data-ui="neo"] .sidebar{
+  background:linear-gradient(180deg,#f8fbff 0%,#eef4ff 100%);
+  border-left:1px solid #dbe7f5;
+  box-shadow:-8px 0 24px rgba(15,23,42,.05);
+}
+body[data-ui="neo"] .main{
+  background:linear-gradient(180deg,#f8fbff 0%,#f1f5f9 100%);
+}
+body[data-ui="neo"] .nav-btn.active{color:#fff}
+body[data-ui="neo"] .salary-summary{
+  background:linear-gradient(135deg,#dbeafe,#eff6ff);
+  border:1px solid #93c5fd;
+}
+body[data-ui="neo"] .sql-output{background:#f8fafc;color:#0f766e}
+body[data-ui="neo"] .co-name{color:var(--accent2)}
+
+
+
+body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.mobile-topbar{display:none}
+.sidebar-overlay{display:none}
+.install-badge{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;border-radius:12px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-family:var(--font);font-size:14px;font-weight:800;cursor:pointer;transition:all .2s}
+.install-badge:hover{border-color:var(--accent);color:var(--accent2)}
+.mobile-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+@media (max-width: 900px){
+  body{font-size:16px}
+  .login-box{width:min(100%,420px);padding:28px 20px;border-radius:18px;margin:16px}
+  #appPage{display:block}
+  .mobile-topbar{display:flex;position:sticky;top:0;z-index:40;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--surface);border-bottom:1px solid var(--border);backdrop-filter:blur(8px)}
+  .mobile-topbar .title{font-size:15px;font-weight:900;color:var(--accent2)}
+  .mobile-topbar .sub{font-size:11px;color:var(--muted);margin-top:2px}
+  .mobile-topbar .btn{padding:10px 12px;border-radius:10px}
+  .sidebar{width:min(84vw,310px);transform:translateX(110%);transition:transform .25s ease;box-shadow:-10px 0 30px #00000055}
+  body.sidebar-open .sidebar{transform:translateX(0)}
+  .sidebar-overlay{position:fixed;inset:0;background:#00000088;z-index:9}
+  body.sidebar-open .sidebar-overlay{display:block}
+  .main{margin-right:0;padding:16px;padding-bottom:28px}
+  .page-header h2{font-size:22px}
+  .stats-grid,.fg2,.fg3,.fg4{grid-template-columns:1fr}
+  .sc-header,.row{padding:14px}
+  .form-card,.section-card,.modal{border-radius:16px}
+  .tab-bar{overflow-x:auto;white-space:nowrap;padding-bottom:6px}
+  .tab-btn{flex:0 0 auto}
+  .salary-summary,.project-card{padding:16px}
+  .btn,.nav-btn,.search-bar,input,select,textarea{font-size:16px}
+}
+@media (max-width: 520px){
+  .main{padding:12px}
+  .stat-card{padding:16px}
+  .stat-icon{width:46px;height:46px;font-size:26px}
+  .co-name{font-size:14px}
+}
+
+</style>
+</head>
+<body>
+
+<div id="loadingScreen">
+  <div class="loading-spinner"></div>
+  <div class="loading-text">🎬 جارٍ تهيئة نظام مبدعي بغداد...</div>
+</div>
+
+<div class="alert" id="alertBox"></div>
+
+<!-- LOGIN -->
+<div id="loginPage" class="hidden">
+  <div class="login-box">
+    <div class="login-logo">
+      <span class="icon">🎬</span>
+      <h1>شركة مبدعي بغداد للأعلانات</h1>
+      <p>نظام إدارة متكامل </p>
+    </div>
+    <div class="field"><label>رمز PIN</label>
+      <input id="loginPin" type="password" inputmode="numeric" placeholder="أدخل رمز الـ PIN"
+        onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <div class="pin-pad">
+      <button class="pin-key" type="button" onclick="appendLoginPin('1')">1</button>
+      <button class="pin-key" type="button" onclick="appendLoginPin('2')">2</button>
+      <button class="pin-key" type="button" onclick="appendLoginPin('3')">3</button>
+      <button class="pin-key" type="button" onclick="appendLoginPin('4')">4</button>
+      <button class="pin-key" type="button" onclick="appendLoginPin('5')">5</button>
+      <button class="pin-key" type="button" onclick="appendLoginPin('6')">6</button>
+      <button class="pin-key" type="button" onclick="appendLoginPin('7')">7</button>
+      <button class="pin-key" type="button" onclick="appendLoginPin('8')">8</button>
+      <button class="pin-key" type="button" onclick="appendLoginPin('9')">9</button>
+      <button class="pin-key action" type="button" onclick="clearLoginPin()">مسح</button>
+      <button class="pin-key" type="button" onclick="appendLoginPin('0')">0</button>
+      <button class="pin-key action" type="button" onclick="backspaceLoginPin()">حذف</button>
+    </div>
+    <div class="pin-hint">أدخل الرمز من لوحة الأرقام أو من لوحة المفاتيح</div>
+    <button class="btn btn-primary" onclick="doLogin()">🔐 تسجيل الدخول</button>
+    <div class="login-tools">
+      <div class="interface-switcher" id="loginInterfaceSwitcher"></div>
+      <button class="install-badge" id="loginInstallBtn" onclick="installApp()">📲 تثبيت على الهاتف</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appPage" class="hidden">
+  <div class="mobile-topbar">
+    <div>
+      <div class="title">🎬 مبدعي بغداد</div>
+      <div class="sub" id="mobileTopbarSub">لوحة النظام</div>
+    </div>
+    <div class="mobile-actions">
+      <button class="install-badge" id="mobileInstallBtn" onclick="installApp()">📲 تثبيت</button>
+      <button class="btn btn-ghost" onclick="toggleSidebar()">☰</button>
+    </div>
+  </div>
+  <div class="sidebar-overlay" onclick="closeSidebar()"></div>
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="co-name">🎬 مبدعي بغداد للأعلان و الإنتاج الفني</div>
+      <div class="user-sub" id="sidebarName"></div>
+      <span id="sidebarRole" class="role-tag"></span>
+    </div>
+    <div id="sidebarMenu"></div>
+    <div class="nav-sep"></div>
+    <button class="nav-btn" id="nav-sql" onclick="navigateTo('sql')"><span class="ni">🗄️</span> قاعدة البيانات</button>
+    <div class="sidebar-footer">
+      <div style="margin-bottom:12px">
+        <div style="font-size:12px;color:var(--muted);font-weight:800;margin:0 0 8px">🎨 الواجهة</div>
+        <div class="interface-switcher" id="appInterfaceSwitcher"></div>
+      </div>
+      <button class="nav-btn" id="sidebarInstallBtn" onclick="installApp()" style="color:var(--green)"><span class="ni">📲</span> تثبيت التطبيق</button>
+      <button class="nav-btn" onclick="exportDB()" style="color:var(--cyan)"><span class="ni">💾</span> تصدير DB</button>
+      <label class="nav-btn" style="cursor:pointer;color:var(--yellow)">
+        <span class="ni">📂</span> استيراد DB
+        <input type="file" accept=".db,.sqlite" onchange="importDB(event)" style="display:none">
+      </label>
+      <button class="nav-btn" onclick="doLogout()"><span class="ni">🚪</span> تسجيل الخروج</button>
+    </div>
+  </div>
+  <div class="main" id="mainContent"></div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay hidden" id="modalOverlay" onclick="closeModalOut(event)">
+  <div class="modal" id="modalBox"></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+//  CONSTANTS
+// ══════════════════════════════════════════
+const ALL_PERMS = [
+  { key:'dashboard',  label:'لوحة التحكم',       icon:'📊' },
+  { key:'viewer',     label:'صفحة العرض',        icon:'📖' },
+  { key:'projects',   label:'العملاء',           icon:'👤' },
+  { key:'artists',    label:'صناع المحتوى', icon:'🎭' },
+  { key:'accounts',   label:'الحسابات',  icon:'💰' },
+  { key:'contracts',  label:'العقود',             icon:'📋' },
+  { key:'employees',  label:'إدارة الموظفين',     icon:'👥' },
+  { key:'sql',        label:'قاعدة البيانات',     icon:'🗄️' },
+];
+
+const ROLES = {
+  'مدير النظام':      { bg:'#3b1f02', color:'#f5c27a', border:'#e8a045' },
+  'مدير الإنتاج':    { bg:'#064e3b', color:'#6ee7b7', border:'#22c55e' },
+  'محاسب':            { bg:'#78350f', color:'#fde68a', border:'#f59e0b' },
+  'مدير فني':         { bg:'#4a1d96', color:'#c4b5fd', border:'#a855f7' },
+  'مشرف التصوير':    { bg:'#164e63', color:'#a5f3fc', border:'#06b6d4' },
+  'مدير الموارد البشرية':{ bg:'#831843', color:'#fbcfe8', border:'#ec4899' },
+};
+
+const DEPARTMENTS = ['الإنتاج','التصوير','المونتاج','الصوت والموسيقى','التمثيل والأداء','التسويق','الإدارة والمالية','الديكور وتصميم الملابس'];
+const PROJECT_TYPES = ['فيلم سينمائي','مسلسل تلفزيوني','برنامج تلفزيوني','إعلان تجاري','فيديو كليب','مسرحية','وثائقي','ريالتي شو'];
+const PROJECT_STATUS = ['تخطيط','تصوير','مونتاج','مكتمل','موقوف'];
+const ARTIST_TYPES = ['أساسي','برونزي','فضي','ذهبي','ماسي'];
+const EXCHANGE_RATE_STORAGE_KEY = 'ARTIST_USD_TO_IQD_RATE';
+const DEFAULT_USD_TO_IQD_RATE = 1310;
+const ARTIST_PRICE_RULES = {
+  'أساسي': { currency:'FREE', fixed:0, label:'مجاني' },
+  'برونزي': { currency:'IQD', min:0, max:100000, label:'حتى 100,000 د.ع' },
+  'فضي':   { currency:'USD', min:0, max:100, label:'حتى 100 دولار' },
+  'ذهبي':  { currency:'USD', min:0, max:200, label:'حتى 200 دولار' },
+  'ماسي':  { currency:'USD', min:300, label:'من 300 دولار فما فوق' }
+};
+const ARTIST_PRICE_NOTE = 'تحديد الفئة يدويًا مع تحويل تلقائي بين الدولار والدينار حسب سعر الصرف';
+const CONTRACT_STATUS = ['نشط','منتهي','ملغى','قيد التجديد'];
+const UI_MODE_STORAGE_KEY = 'PROD_CO_UI_MODE';
+const UI_MODES = [
+  { key:'classic', label:'كلاسيكية' },
+  { key:'neo', label:'حديثة' },
+];
+
+function getSavedUIMode() {
+  const saved = localStorage.getItem(UI_MODE_STORAGE_KEY);
+  return UI_MODES.some(m=>m.key===saved) ? saved : 'classic';
+}
+function applyUIMode(mode) {
+  const finalMode = UI_MODES.some(m=>m.key===mode) ? mode : 'classic';
+  document.body.setAttribute('data-ui', finalMode);
+  localStorage.setItem(UI_MODE_STORAGE_KEY, finalMode);
+  renderInterfaceSwitchers(finalMode);
+}
+function renderInterfaceSwitchers(activeMode = getSavedUIMode()) {
+  ['loginInterfaceSwitcher','appInterfaceSwitcher'].forEach(id => {
+    const host = document.getElementById(id);
+    if (!host) return;
+    host.innerHTML = UI_MODES.map(m => `
+      <button type="button" class="interface-btn ${m.key===activeMode?'active':''}" onclick="applyUIMode('${m.key}')">${m.label}</button>
+    `).join('');
+  });
+}
+const PAYMENT_METHODS = ['نقدي','تحويل بنكي','بطاقة','محفظة إلكترونية','آجل'];
+
+// ══════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════
+let DB = null;
+let SQL = null;
+let currentUser = null;
+let activeSection = '';
+let _addPermSet = new Set();
+
+function artistLevelBadge(level) {
+  const map = {
+    'أساسي': 'bg-blue',
+    'برونزي': 'bg-orange',
+    'فضي': 'bg-gray',
+    'ذهبي': 'bg-gold',
+    'ماسي': 'bg-cyan'
+  };
+  return `<span class="badge ${map[level] || 'bg-gray'}">${level}</span>`;
+}
+
+function getExchangeRate() {
+  const saved = parseFloat(localStorage.getItem(EXCHANGE_RATE_STORAGE_KEY));
+  return saved > 0 ? saved : DEFAULT_USD_TO_IQD_RATE;
+}
+function setExchangeRate(rate) {
+  const n = parseFloat(rate);
+  if (n > 0) localStorage.setItem(EXCHANGE_RATE_STORAGE_KEY, String(n));
+}
+function convertCurrency(amount, fromCurrency, toCurrency) {
+  const value = parseFloat(amount) || 0;
+  if (fromCurrency === toCurrency) return value;
+  const rate = getExchangeRate();
+  if (fromCurrency === 'USD' && toCurrency === 'IQD') return value * rate;
+  if (fromCurrency === 'IQD' && toCurrency === 'USD') return value / rate;
+  return value;
+}
+function fmtCurrency(amount, currency='IQD', fractionDigits=0) {
+  const n = Number(amount || 0);
+  if (currency === 'USD') return n.toLocaleString('en-US', {minimumFractionDigits:fractionDigits, maximumFractionDigits:fractionDigits}) + ' $';
+  if (currency === 'FREE') return 'Free';
+  return n.toLocaleString('ar-IQ', {maximumFractionDigits:fractionDigits}) + ' د.ع';
+}
+function getArtistRule(level) {
+  return ARTIST_PRICE_RULES[level] || null;
+}
+function artistPriceGuideText(level) {
+  const rule = getArtistRule(level);
+  return rule?.label || '—';
+}
+function getArtistStoredCurrency(artist) {
+  return artist?.price_currency || artist?.artist_price_currency || 'IQD';
+}
+function getArtistStoredAmount(artist) {
+  const raw = artist?.price_amount ?? artist?.artist_price_amount;
+  return Number(raw ?? artist?.base_salary ?? 0);
+}
+function validateArtistPricing(level, amount, currency) {
+  const rule = getArtistRule(level);
+  const value = parseFloat(amount) || 0;
+  if (!rule) return { ok:true, normalized:value };
+  if (rule.currency === 'FREE') {
+    if (value !== 0) return { ok:false, msg:'فئة أساسي يجب أن تكون مجانية' };
+    return { ok:true, normalized:0 };
+  }
+  if (!currency || (currency !== 'IQD' && currency !== 'USD')) {
+    return { ok:false, msg:'اختر العملة بشكل صحيح' };
+  }
+  const normalized = convertCurrency(value, currency, rule.currency);
+  if (typeof rule.min === 'number' && normalized < rule.min) {
+    return { ok:false, msg:`المبلغ أقل من الحد الأدنى لفئة ${level} (${rule.label})` };
+  }
+  if (typeof rule.max === 'number' && normalized > rule.max) {
+    return { ok:false, msg:`المبلغ يتجاوز الحد الأعلى لفئة ${level} (${rule.label})` };
+  }
+  return { ok:true, normalized };
+}
+function syncArtistPriceFields(prefix='a') {
+  const typeEl = document.getElementById(prefix + 'T');
+  const amountEl = document.getElementById(prefix + 'Sal');
+  const currencyEl = document.getElementById(prefix + 'Cur');
+  const rateEl = document.getElementById(prefix + 'Rate');
+  const noteEl = document.getElementById(prefix + 'TypeNote');
+  const previewEl = document.getElementById(prefix + 'PricePreview');
+  if (!typeEl || !amountEl || !currencyEl || !rateEl || !noteEl || !previewEl) return;
+
+  const type = typeEl.value;
+  const rule = getArtistRule(type);
+  const amount = parseFloat(amountEl.value) || 0;
+
+  if (rateEl) rateEl.value = getExchangeRate();
+
+  if (rule?.currency === 'FREE') {
+    currencyEl.value = 'IQD';
+    currencyEl.disabled = true;
+    amountEl.value = 0;
+    amountEl.disabled = true;
+    noteEl.innerHTML = `الفئة: <strong>${type}</strong> — ${artistPriceGuideText(type)}`;
+    previewEl.innerHTML = `<span class="badge bg-blue">المبلغ النهائي: Free</span>`;
+    return;
+  }
+
+  currencyEl.disabled = false;
+  amountEl.disabled = false;
+  noteEl.innerHTML = `الفئة: <strong>${type}</strong> — ${artistPriceGuideText(type)}`;
+
+  const currency = currencyEl.value || 'IQD';
+  const inIQD = convertCurrency(amount, currency, 'IQD');
+  const inUSD = convertCurrency(amount, currency, 'USD');
+
+  previewEl.innerHTML = `
+    <div>المبلغ المُدخل: <strong style="color:var(--accent2)">${fmtCurrency(amount, currency, currency==='USD'?2:0)}</strong></div>
+    <div>ما يعادله: <strong style="color:var(--green)">${fmtCurrency(inIQD, 'IQD')}</strong> / <strong style="color:var(--cyan)">${fmtCurrency(inUSD, 'USD', 2)}</strong></div>
+    <div style="margin-top:6px;color:var(--muted)">سعر الصرف الحالي: 1$ = ${fmtCurrency(getExchangeRate(), 'IQD')}</div>
+  `;
+}
+function saveArtistRate(prefix='a') {
+  const rateEl = document.getElementById(prefix + 'Rate');
+  const value = parseFloat(rateEl?.value) || 0;
+  if (value <= 0) { showAlert('أدخل سعر صرف صحيح','error'); return; }
+  setExchangeRate(value);
+  syncArtistPriceFields('a');
+  syncArtistPriceFields('ea');
+  const dashboardRateEl = document.getElementById('dashboardRate');
+  const dashboardRateInfoEl = document.getElementById('dashboardRateInfo');
+  if (dashboardRateEl) dashboardRateEl.value = getExchangeRate();
+  if (dashboardRateInfoEl) dashboardRateInfoEl.textContent = `السعر الحالي المحفوظ: 1$ = ${fmtCurrency(getExchangeRate(), 'IQD')}`;
+  showAlert('تم تحديث سعر الصرف ✓');
+}
+
+function saveDashboardRate() {
+  const rateEl = document.getElementById('dashboardRate');
+  const value = parseFloat(rateEl?.value) || 0;
+  if (value <= 0) { showAlert('أدخل سعر صرف صحيح','error'); return; }
+  setExchangeRate(value);
+  const artistRateEl = document.getElementById('aRate');
+  const editArtistRateEl = document.getElementById('eaRate');
+  if (artistRateEl) artistRateEl.value = getExchangeRate();
+  if (editArtistRateEl) editArtistRateEl.value = getExchangeRate();
+  syncArtistPriceFields('a');
+  syncArtistPriceFields('ea');
+  const dashboardRateInfoEl = document.getElementById('dashboardRateInfo');
+  if (dashboardRateInfoEl) dashboardRateInfoEl.textContent = `السعر الحالي المحفوظ: 1$ = ${fmtCurrency(getExchangeRate(), 'IQD')}`;
+  showAlert('تم تحديث سعر الدولار من لوحة التحكم ✓');
+}
+
+// ══════════════════════════════════════════
+//  SQL.JS INIT & SCHEMA
+// ══════════════════════════════════════════
+applyUIMode(getSavedUIMode());
+
+async function initDB() {
+  SQL = await initSqlJs({ locateFile: f => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/${f}` });
+  const saved = localStorage.getItem('PROD_CO_DB_B64');
+  if (saved) {
+    const bin = Uint8Array.from(atob(saved), c => c.charCodeAt(0));
+    DB = new SQL.Database(bin);
+    migrateSchema();
+  } else {
+    DB = new SQL.Database();
+    createSchema();
+    seedAdmin();
+  }
+  updateFinanceSummary();
+  persistDB();
+  document.getElementById('loadingScreen').classList.add('hidden');
+  document.getElementById('loginPage').classList.remove('hidden');
+}
+
+function migrateSchema() {
+  try {
+    const employeeCols = dbAll('PRAGMA table_info(employees)').map(c => c.name);
+    if (employeeCols.length && !employeeCols.includes('pin')) {
+      DB.run('ALTER TABLE employees ADD COLUMN pin TEXT');
+    }
+    ensureEmployeePins();
+  } catch(e) {}
+  try { DB.run(`CREATE TABLE IF NOT EXISTS projects (
+    id TEXT PRIMARY KEY, title TEXT NOT NULL, type TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'تخطيط', budget REAL DEFAULT 0,
+    start_date TEXT, end_date TEXT, director TEXT, payment_method TEXT DEFAULT 'نقدي', description TEXT,
+    created_at TEXT NOT NULL
+  );`); } catch(e) {}
+  try { DB.run(`CREATE TABLE IF NOT EXISTS artists (
+    id TEXT PRIMARY KEY, name TEXT NOT NULL, artist_type TEXT NOT NULL,
+    phone TEXT, email TEXT, nationality TEXT,
+    base_salary REAL DEFAULT 0, bank_account TEXT, payment_method TEXT DEFAULT 'تحويل بنكي',
+    price_amount REAL DEFAULT 0, price_currency TEXT DEFAULT 'IQD',
+    collected_amount REAL DEFAULT 0, payment_status TEXT DEFAULT 'غير مدفوع',
+    active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL
+  );`); } catch(e) {}
+  try { DB.run(`CREATE TABLE IF NOT EXISTS contracts (
+    id TEXT PRIMARY KEY, artist_id TEXT NOT NULL, project_id TEXT NOT NULL,
+    role TEXT NOT NULL, contract_date TEXT NOT NULL, end_date TEXT,
+    agreed_amount REAL DEFAULT 0, paid_amount REAL DEFAULT 0,
+    payment_method TEXT DEFAULT 'تحويل بنكي', status TEXT NOT NULL DEFAULT 'نشط', notes TEXT
+  );`); } catch(e) {}
+  try { DB.run(`CREATE TABLE IF NOT EXISTS salary_records (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    employee_id TEXT NOT NULL, month TEXT NOT NULL,
+    base_salary REAL DEFAULT 0,
+    bonus REAL DEFAULT 0, overtime REAL DEFAULT 0, allowances REAL DEFAULT 0,
+    deduct_absence REAL DEFAULT 0, deduct_penalty REAL DEFAULT 0,
+    deduct_tax REAL DEFAULT 0, deduct_insurance REAL DEFAULT 0,
+    deduct_advance REAL DEFAULT 0, other_deductions REAL DEFAULT 0,
+    net_salary REAL DEFAULT 0, status TEXT DEFAULT 'مسودة',
+    notes TEXT, recorded_by TEXT, created_at TEXT NOT NULL
+  );`); } catch(e) {}
+  try { DB.run(`CREATE TABLE IF NOT EXISTS account_records (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    account_type TEXT NOT NULL,
+    category TEXT NOT NULL,
+    amount REAL DEFAULT 0,
+    related_party TEXT,
+    payment_method TEXT DEFAULT 'نقدي',
+    account_month TEXT NOT NULL,
+    status TEXT DEFAULT 'مسودة',
+    notes TEXT, recorded_by TEXT, created_at TEXT NOT NULL
+  );`); } catch(e) {}
+  try { DB.run(`CREATE TABLE IF NOT EXISTS finance_summary (
+    id INTEGER PRIMARY KEY,
+    total_revenue REAL DEFAULT 0,
+    total_expenses REAL DEFAULT 0,
+    net_balance REAL DEFAULT 0
+  );`); } catch(e) {}
+  try { DB.run(`INSERT OR IGNORE INTO finance_summary(id,total_revenue,total_expenses,net_balance) VALUES(1,0,0,0);`); } catch(e) {}
+  try { DB.run(`CREATE TABLE IF NOT EXISTS artist_payment_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    artist_id TEXT NOT NULL,
+    amount REAL DEFAULT 0,
+    payment_method TEXT DEFAULT 'نقدي',
+    notes TEXT,
+    recorded_by TEXT,
+    created_at TEXT NOT NULL
+  );`); } catch(e) {}
+  try { DB.run(`INSERT INTO account_records(account_type,category,amount,related_party,payment_method,account_month,status,notes,recorded_by,created_at)
+    SELECT 'مصروف','رواتب',COALESCE(net_salary,0),employee_id,'تحويل',month,
+           CASE WHEN status='مدفوع' THEN 'مؤكد' WHEN status='معلق' THEN 'مسودة' ELSE status END,
+           notes,recorded_by,created_at
+    FROM salary_records
+    WHERE COALESCE(net_salary,0) > 0
+      AND NOT EXISTS (SELECT 1 FROM account_records LIMIT 1);`); } catch(e) {}
+  try { DB.run(`CREATE TABLE IF NOT EXISTS db_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    action TEXT NOT NULL, details TEXT, user_id TEXT, ts TEXT NOT NULL
+  );`); } catch(e) {}
+  // إضافة أعمدة مفقودة في جدول الموظفين
+  try { DB.run('ALTER TABLE employees ADD COLUMN department TEXT'); } catch(e) {}
+  try { DB.run('ALTER TABLE employees ADD COLUMN base_salary REAL DEFAULT 0'); } catch(e) {}
+  try { DB.run("ALTER TABLE employees ADD COLUMN payment_method TEXT DEFAULT 'تحويل بنكي'"); } catch(e) {}
+  try { DB.run("ALTER TABLE projects ADD COLUMN payment_method TEXT DEFAULT 'نقدي'"); } catch(e) {}
+  try { DB.run("ALTER TABLE artists ADD COLUMN payment_method TEXT DEFAULT 'تحويل بنكي'"); } catch(e) {}
+  try { DB.run("ALTER TABLE contracts ADD COLUMN payment_method TEXT DEFAULT 'تحويل بنكي'"); } catch(e) {}
+  try { DB.run("ALTER TABLE artists ADD COLUMN price_amount REAL DEFAULT 0"); } catch(e) {}
+  try { DB.run("ALTER TABLE artists ADD COLUMN price_currency TEXT DEFAULT 'IQD'"); } catch(e) {}
+  try { DB.run("ALTER TABLE artists ADD COLUMN collected_amount REAL DEFAULT 0"); } catch(e) {}
+  try { DB.run("ALTER TABLE artists ADD COLUMN payment_status TEXT DEFAULT 'غير مدفوع'"); } catch(e) {}
+  try { DB.run("UPDATE artists SET price_amount = COALESCE(base_salary,0) WHERE price_amount IS NULL OR price_amount = 0"); } catch(e) {}
+  try { DB.run("UPDATE artists SET price_currency = 'IQD' WHERE price_currency IS NULL OR TRIM(price_currency) = ''"); } catch(e) {}
+  try { DB.run("UPDATE artists SET collected_amount = 0 WHERE collected_amount IS NULL"); } catch(e) {}
+  try { DB.run("UPDATE artists SET payment_status = CASE WHEN COALESCE(base_salary,0) <= 0 THEN 'مجاني' WHEN COALESCE(collected_amount,0) <= 0 THEN 'غير مدفوع' WHEN COALESCE(collected_amount,0) >= COALESCE(base_salary,0) THEN 'مدفوع بالكامل' ELSE 'مدفوع جزئياً' END WHERE payment_status IS NULL OR TRIM(payment_status) = ''"); } catch(e) {}
+  try { DB.run(`CREATE TABLE IF NOT EXISTS artist_payment_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    artist_id TEXT NOT NULL,
+    amount REAL DEFAULT 0,
+    payment_method TEXT DEFAULT 'نقدي',
+    notes TEXT,
+    recorded_by TEXT,
+    created_at TEXT NOT NULL
+  );`); } catch(e) {}
+  // ترحيل الصلاحيات القديمة من salary إلى accounts داخل قواعد البيانات المحفوظة
+  try { DB.run("UPDATE employees SET permissions = REPLACE(permissions, 'salary', 'accounts') WHERE permissions LIKE '%salary%'"); } catch(e) {}
+  try { DB.run("UPDATE employees SET permissions = permissions || ',viewer' WHERE role='مدير النظام' AND permissions NOT LIKE '%viewer%'"); } catch(e) {}
+  persistDB();
+}
+
+function createSchema() {
+  DB.run(`
+    CREATE TABLE IF NOT EXISTS employees (
+      id TEXT PRIMARY KEY, name TEXT NOT NULL, email TEXT UNIQUE NOT NULL,
+      password TEXT NOT NULL, pin TEXT, phone TEXT, role TEXT NOT NULL,
+      department TEXT, base_salary REAL DEFAULT 0, payment_method TEXT DEFAULT 'تحويل بنكي',
+      permissions TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1,
+      created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS projects (
+      id TEXT PRIMARY KEY, title TEXT NOT NULL, type TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'تخطيط', budget REAL DEFAULT 0,
+      start_date TEXT, end_date TEXT, director TEXT, payment_method TEXT DEFAULT 'نقدي', description TEXT,
+      created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS artists (
+      id TEXT PRIMARY KEY, name TEXT NOT NULL, artist_type TEXT NOT NULL,
+      phone TEXT, email TEXT, nationality TEXT,
+      base_salary REAL DEFAULT 0, bank_account TEXT, payment_method TEXT DEFAULT 'تحويل بنكي',
+      price_amount REAL DEFAULT 0, price_currency TEXT DEFAULT 'IQD',
+      collected_amount REAL DEFAULT 0, payment_status TEXT DEFAULT 'غير مدفوع',
+      active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS contracts (
+      id TEXT PRIMARY KEY, artist_id TEXT NOT NULL, project_id TEXT NOT NULL,
+      role TEXT NOT NULL, contract_date TEXT NOT NULL, end_date TEXT,
+      agreed_amount REAL DEFAULT 0, paid_amount REAL DEFAULT 0,
+      status TEXT NOT NULL DEFAULT 'نشط', notes TEXT
+    );
+    CREATE TABLE IF NOT EXISTS salary_records (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      employee_id TEXT NOT NULL, month TEXT NOT NULL,
+      base_salary REAL DEFAULT 0,
+      bonus REAL DEFAULT 0, overtime REAL DEFAULT 0, allowances REAL DEFAULT 0,
+      deduct_absence REAL DEFAULT 0, deduct_penalty REAL DEFAULT 0,
+      deduct_tax REAL DEFAULT 0, deduct_insurance REAL DEFAULT 0,
+      deduct_advance REAL DEFAULT 0, other_deductions REAL DEFAULT 0,
+      net_salary REAL DEFAULT 0, status TEXT DEFAULT 'مسودة',
+      notes TEXT, recorded_by TEXT, created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS account_records (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      account_type TEXT NOT NULL,
+      category TEXT NOT NULL,
+      amount REAL DEFAULT 0,
+      related_party TEXT,
+      payment_method TEXT DEFAULT 'نقدي',
+      account_month TEXT NOT NULL,
+      status TEXT DEFAULT 'مسودة',
+      notes TEXT, recorded_by TEXT, created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS finance_summary (
+      id INTEGER PRIMARY KEY,
+      total_revenue REAL DEFAULT 0,
+      total_expenses REAL DEFAULT 0,
+      net_balance REAL DEFAULT 0
+    );
+    INSERT OR IGNORE INTO finance_summary(id,total_revenue,total_expenses,net_balance) VALUES(1,0,0,0);
+    CREATE TABLE IF NOT EXISTS db_log (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      action TEXT NOT NULL, details TEXT, user_id TEXT, ts TEXT NOT NULL
+    );
+  `);
+}
+
+function seedAdmin() {
+  DB.run(`INSERT OR IGNORE INTO employees(id,name,email,password,pin,phone,role,department,base_salary,payment_method,permissions,active,created_at) VALUES(
+    'EMP-0001','مدير النظام','admin@stars.com','123456','123456',
+    '07700000000','مدير النظام','الإدارة والمالية',5000000,'تحويل بنكي',
+    'dashboard,viewer,projects,artists,accounts,contracts,employees,sql',
+    1,date('now')
+  )`);
+  // إضافة بيانات تجريبية
+  DB.run(`INSERT OR IGNORE INTO employees(id,name,email,password,pin,phone,role,department,base_salary,payment_method,permissions,active,created_at) VALUES
+    ('EMP-0002','أحمد الكاظمي','ahmed@stars.com','223456','223456','07711111111','مدير الإنتاج','الإنتاج',3500000,'تحويل بنكي','dashboard,viewer,projects,artists,contracts',1,date('now')),
+    ('EMP-0003','سارة النجم','sara@stars.com','323456','323456','07722222222','محاسب','الإدارة والمالية',2800000,'تحويل بنكي','dashboard,viewer,accounts',1,date('now')),
+    ('EMP-0004','خالد المخرج','khalid@stars.com','423456','423456','07733333333','مدير فني','التصوير',3000000,'تحويل بنكي','dashboard,viewer,projects,artists',1,date('now'))
+  `);
+  DB.run(`INSERT OR IGNORE INTO projects(id,title,type,status,budget,start_date,end_date,director,payment_method,description,created_at) VALUES
+    ('PRJ-0001','صدى الزمن','مسلسل تلفزيوني','تصوير',500000000,'2026-01-15','2026-06-30','خالد المخرج','تحويل بنكي','مسلسل درامي عراقي من 30 حلقة',date('now')),
+    ('PRJ-0002','ليلة النجوم','فيلم سينمائي','مونتاج',200000000,'2025-10-01','2026-03-01','أمير حسن','تحويل بنكي','فيلم رومانسي درامي',date('now')),
+    ('PRJ-0003','عطر البرتقال','إعلان تجاري','مكتمل',15000000,'2026-02-01','2026-02-20','ليلى خضير','نقدي','إعلان لشركة العطور الشرقية',date('now'))
+  `);
+  DB.run(`INSERT OR IGNORE INTO artists(id,name,artist_type,phone,email,nationality,base_salary,bank_account,payment_method,active,created_at) VALUES
+    ('ART-0001','محمد الأمين','ممثل رئيسي','07744444444','mohamad@mail.com','عراقي',8000000,'IQ11-0001-0000001','تحويل بنكي',1,date('now')),
+    ('ART-0002','نور الهدى','ممثل رئيسي','07755555555','noor@mail.com','عراقي',7500000,'IQ11-0001-0000002','تحويل بنكي',1,date('now')),
+    ('ART-0003','فارس الجميلي','مخرج','07766666666','faris@mail.com','عراقي',12000000,'IQ11-0001-0000003','تحويل بنكي',1,date('now')),
+    ('ART-0004','رنا الجبوري','مؤلف موسيقي','07777777777','rana@mail.com','عراقي',4000000,'IQ11-0001-0000004','تحويل بنكي',1,date('now'))
+  `);
+  DB.run(`INSERT OR IGNORE INTO contracts(id,artist_id,project_id,role,contract_date,end_date,agreed_amount,paid_amount,payment_method,status,notes) VALUES
+    ('CON-0001','ART-0001','PRJ-0001','بطل المسلسل','2026-01-10','2026-06-30',30000000,15000000,'تحويل بنكي','نشط','دفعة أولى 50%'),
+    ('CON-0002','ART-0002','PRJ-0001','بطلة المسلسل','2026-01-10','2026-06-30',25000000,25000000,'تحويل بنكي','نشط','تم السداد الكامل'),
+    ('CON-0003','ART-0003','PRJ-0002','مخرج الفيلم','2025-10-01','2026-03-01',50000000,50000000,'تحويل بنكي','نشط','تم السداد')
+  `);
+}
+
+function persistDB() {
+  try {
+    const data = DB.export();
+    const b64 = btoa(String.fromCharCode(...data));
+    localStorage.setItem('PROD_CO_DB_B64', b64);
+  } catch(e) { console.error('persist error', e); }
+}
+
+function dbLog(action, details) {
+  try {
+    DB.run('INSERT INTO db_log(action,details,user_id,ts) VALUES(?,?,?,datetime("now"))',
+      [action, details, currentUser?.id || 'system']);
+    persistDB();
+  } catch(e){}
+}
+
+// ══════════════════════════════════════════
+//  DB HELPERS
+// ══════════════════════════════════════════
+function dbAll(sql, params=[]) {
+  try {
+    const stmt = DB.prepare(sql);
+    stmt.bind(params);
+    const rows = [];
+    while (stmt.step()) rows.push(stmt.getAsObject());
+    stmt.free();
+    return rows;
+  } catch(e) { console.error(sql, e); return []; }
+}
+function dbGet(sql, params=[]) { return dbAll(sql, params)[0] || null; }
+function dbRun(sql, params=[]) { DB.run(sql, params); persistDB(); }
+
+function normalizePin(value='') {
+  return String(value).replace(/\s+/g,'').trim();
+}
+
+function escapeHtml(value='') {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function isValidPin(pin) {
+  return /^\d{4,10}$/.test(pin);
+}
+
+function generateUniquePin(seed, usedPins=new Set()) {
+  let numeric = String(seed || '').replace(/\D/g, '');
+  if (numeric.length < 4) numeric = String(Date.now()).slice(-6);
+  let candidate = numeric.slice(-6);
+  while (usedPins.has(candidate)) {
+    candidate = String((parseInt(candidate, 10) + 1) % 1000000).padStart(6, '0');
+  }
+  return candidate;
+}
+
+function ensureEmployeePins() {
+  const employees = dbAll('SELECT id, password, pin FROM employees ORDER BY id');
+  if (!employees.length) return;
+  const usedPins = new Set();
+  employees.forEach(emp => {
+    let pin = normalizePin(emp.pin || emp.password);
+    if (!isValidPin(pin) || usedPins.has(pin)) {
+      pin = generateUniquePin(emp.id, usedPins);
+    }
+    usedPins.add(pin);
+    if (emp.pin !== pin || emp.password !== pin) {
+      DB.run('UPDATE employees SET pin=?, password=? WHERE id=?', [pin, pin, emp.id]);
+    }
+  });
+}
+
+function updateFinanceSummary() {
+  try {
+    const revenue = dbGet("SELECT COALESCE(SUM(amount),0) as t FROM account_records WHERE account_type='إيراد' AND status!='ملغي'")?.t || 0;
+    const expenses = dbGet("SELECT COALESCE(SUM(amount),0) as t FROM account_records WHERE account_type='مصروف' AND status!='ملغي'")?.t || 0;
+    const net = revenue - expenses;
+    DB.run('CREATE TABLE IF NOT EXISTS finance_summary (id INTEGER PRIMARY KEY, total_revenue REAL DEFAULT 0, total_expenses REAL DEFAULT 0, net_balance REAL DEFAULT 0)');
+    DB.run('INSERT OR IGNORE INTO finance_summary(id,total_revenue,total_expenses,net_balance) VALUES(1,0,0,0)');
+    DB.run('UPDATE finance_summary SET total_revenue=?, total_expenses=?, net_balance=? WHERE id=1', [revenue, expenses, net]);
+    persistDB();
+  } catch(e) { console.error('finance summary error', e); }
+}
+
+const fmt = n => (n||0).toLocaleString('ar-IQ') + ' د.ع';
+const today = () => new Date().toISOString().split('T')[0];
+const thisMonth = () => new Date().toISOString().slice(0,7);
+
+
+function monthLabelAr(monthStr) {
+  if (!monthStr) return '—';
+  const [y,m] = monthStr.split('-').map(Number);
+  if (!y || !m) return monthStr;
+  return new Date(y, m-1, 1).toLocaleDateString('ar-IQ', {year:'numeric', month:'long'});
+}
+
+function getMonthlySummary(month) {
+  const revenue = dbGet(`SELECT COALESCE(SUM(amount),0) as t FROM account_records WHERE account_month=? AND account_type='إيراد' AND status!='ملغي'`, [month])?.t || 0;
+  const expenses = dbGet(`SELECT COALESCE(SUM(amount),0) as t FROM account_records WHERE account_month=? AND account_type='مصروف' AND status!='ملغي'`, [month])?.t || 0;
+  const net = revenue - expenses;
+  const transactions = dbGet(`SELECT COUNT(*) as c FROM account_records WHERE account_month=?`, [month])?.c || 0;
+  const totalContracts = dbGet(`SELECT COALESCE(SUM(agreed_amount),0) as t FROM contracts WHERE substr(contract_date,1,7)=?`, [month])?.t || 0;
+  const totalPaid = dbGet(`SELECT COALESCE(SUM(paid_amount),0) as t FROM contracts WHERE substr(contract_date,1,7)=?`, [month])?.t || 0;
+  const totalRemaining = Math.max(0, totalContracts - totalPaid);
+  return {month, revenue, expenses, net, transactions, totalContracts, totalPaid, totalRemaining};
+}
+
+function getMonthlyFinanceData(limit=6) {
+  let months = dbAll(`SELECT DISTINCT account_month as month FROM account_records WHERE account_month IS NOT NULL AND account_month<>'' ORDER BY account_month DESC LIMIT ?`, [limit]).map(r=>r.month);
+  const current = thisMonth();
+  if (!months.includes(current)) months.unshift(current);
+  months = [...new Set(months)].sort();
+  return months.map(m => getMonthlySummary(m));
+}
+
+function getCategoryBreakdown(month, type) {
+  return dbAll(`SELECT category, COALESCE(SUM(amount),0) as total FROM account_records WHERE account_month=? AND account_type=? AND status!='ملغي' GROUP BY category ORDER BY total DESC LIMIT 5`, [month, type]);
+}
+
+function getOutstandingContracts(limit=5) {
+  return dbAll(`SELECT c.*, a.name as aname, p.title as ptitle FROM contracts c
+    LEFT JOIN artists a ON c.artist_id=a.id LEFT JOIN projects p ON c.project_id=p.id
+    WHERE COALESCE(c.agreed_amount,0) - COALESCE(c.paid_amount,0) > 0 AND c.status!='ملغى'
+    ORDER BY (COALESCE(c.agreed_amount,0) - COALESCE(c.paid_amount,0)) DESC LIMIT ?`, [limit]);
+}
+
+function drawProfitChart(canvasId, monthlyData) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.clientWidth || 760;
+  const h = canvas.clientHeight || 260;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = w * dpr; canvas.height = h * dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+  const left=56,right=20,top=22,bottom=42;
+  const cw=w-left-right,ch=h-top-bottom;
+  const vals=monthlyData.map(d=>d.net||0);
+  const maxAbs=Math.max(1,...vals.map(v=>Math.abs(v)));
+  const base=top+ch/2;
+  ctx.strokeStyle='#223247'; ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){ const y=top+(ch/4)*i; ctx.beginPath(); ctx.moveTo(left,y); ctx.lineTo(w-right,y); ctx.stroke(); }
+  ctx.strokeStyle='#64748b'; ctx.beginPath(); ctx.moveTo(left,base); ctx.lineTo(w-right,base); ctx.stroke();
+  const step=cw/Math.max(1,monthlyData.length); const bw=Math.min(48, step*0.55);
+  monthlyData.forEach((d,i)=>{
+    const x=left+step*i+(step-bw)/2;
+    const bh=Math.abs(d.net)/maxAbs*(ch/2-10);
+    const y=d.net>=0?base-bh:base;
+    ctx.fillStyle=d.net>=0?'#22c55e':'#ef4444';
+    ctx.fillRect(x,y,bw,Math.max(4,bh));
+    ctx.fillStyle='#cbd5e1'; ctx.font='12px Tajawal, sans-serif'; ctx.textAlign='center';
+    ctx.fillText((d.month||'').slice(5), x+bw/2, h-16);
+  });
+  ctx.fillStyle='#94a3b8'; ctx.textAlign='right'; ctx.font='13px Tajawal, sans-serif';
+  ctx.fillText('صافي الربح / الخسارة لآخر الأشهر', w-right, 16);
+}
+
+async function exportMonthlyReportPDF(month) {
+  if (!window.jspdf || !window.html2canvas) {
+    showAlert('تعذر تحميل مكتبة PDF','error');
+    return;
+  }
+  const s = getMonthlySummary(month);
+  const inCats = getCategoryBreakdown(month, 'إيراد');
+  const outCats = getCategoryBreakdown(month, 'مصروف');
+  const chartCanvas = document.getElementById('monthlyProfitChart') || document.getElementById('dashboardProfitChart');
+  const chartImg = chartCanvas ? chartCanvas.toDataURL('image/png') : '';
+  const box = document.createElement('div');
+  box.dir='rtl';
+  box.style.width='760px';
+  box.style.position='fixed';
+  box.style.right='-99999px';
+  box.style.top='0';
+  box.style.background='#fff';
+  box.style.color='#111827';
+  box.style.padding='28px';
+  box.style.fontFamily='Tajawal, sans-serif';
+  box.innerHTML=`
+    <div style="border-bottom:2px solid #e5e7eb;padding-bottom:12px;margin-bottom:16px">
+      <div style="font-size:28px;font-weight:800">التقرير الشهري</div>
+      <div style="font-size:18px;color:#475569;margin-top:6px">${monthLabelAr(month)}</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+      <div style="border:1px solid #e5e7eb;border-radius:12px;padding:14px"><div style="color:#64748b;font-size:13px">إجمالي الإيرادات</div><div style="font-size:22px;font-weight:800;color:#15803d">${fmt(s.revenue)}</div></div>
+      <div style="border:1px solid #e5e7eb;border-radius:12px;padding:14px"><div style="color:#64748b;font-size:13px">إجمالي المصروفات</div><div style="font-size:22px;font-weight:800;color:#b91c1c">${fmt(s.expenses)}</div></div>
+      <div style="border:1px solid #e5e7eb;border-radius:12px;padding:14px"><div style="color:#64748b;font-size:13px">الصافي</div><div style="font-size:22px;font-weight:800;color:${s.net>=0?'#15803d':'#b91c1c'}">${fmt(s.net)}</div></div>
+      <div style="border:1px solid #e5e7eb;border-radius:12px;padding:14px"><div style="color:#64748b;font-size:13px">المبالغ المتبقية</div><div style="font-size:22px;font-weight:800;color:#b45309">${fmt(s.totalRemaining)}</div></div>
+    </div>
+    ${chartImg ? `<div style="margin:18px 0"><img src="${chartImg}" style="width:100%;border:1px solid #e5e7eb;border-radius:12px"></div>` : ''}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div><div style="font-size:18px;font-weight:800;margin-bottom:8px">أعلى فئات الإيرادات</div>${(inCats.length?inCats:[{category:'لا يوجد',total:0}]).map(r=>`<div style="display:flex;justify-content:space-between;border-bottom:1px solid #e5e7eb;padding:8px 0"><span>${r.category}</span><strong>${fmt(r.total)}</strong></div>`).join('')}</div>
+      <div><div style="font-size:18px;font-weight:800;margin-bottom:8px">أعلى فئات المصروفات</div>${(outCats.length?outCats:[{category:'لا يوجد',total:0}]).map(r=>`<div style="display:flex;justify-content:space-between;border-bottom:1px solid #e5e7eb;padding:8px 0"><span>${r.category}</span><strong>${fmt(r.total)}</strong></div>`).join('')}</div>
+    </div>`;
+  document.body.appendChild(box);
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({orientation:'p', unit:'pt', format:'a4'});
+  await new Promise(resolve => doc.html(box, {x:18,y:18,width:559,windowWidth:760,html2canvas:{scale:0.75,useCORS:true},callback:(doc)=>{doc.save(`monthly_report_${month}.pdf`); resolve();}}));
+  box.remove();
+  showAlert('تم إنشاء تقرير PDF ✓');
+}
+
+function renderMonthlyReports(month) {
+  const s = getMonthlySummary(month);
+  const inCats = getCategoryBreakdown(month, 'إيراد');
+  const outCats = getCategoryBreakdown(month, 'مصروف');
+  return `
+    <div class="section-card" style="margin-bottom:20px">
+      <div class="sc-header"><h3>📄 التقرير الشهري — ${monthLabelAr(month)}</h3>
+        <button class="btn btn-danger" onclick="exportMonthlyReportPDF('${month}')">📄 تصدير PDF</button></div>
+      <div style="padding:18px 22px">
+        <div class="stats-grid" style="margin-bottom:18px">
+          <div class="stat-card"><div class="stat-icon">📈</div><div class="stat-info"><div class="lbl">إيرادات الشهر</div><div class="val" style="font-size:15px;color:var(--green)">${fmt(s.revenue)}</div></div></div>
+          <div class="stat-card"><div class="stat-icon">📉</div><div class="stat-info"><div class="lbl">مصروفات الشهر</div><div class="val" style="font-size:15px;color:var(--red)">${fmt(s.expenses)}</div></div></div>
+          <div class="stat-card"><div class="stat-icon">⚖️</div><div class="stat-info"><div class="lbl">الصافي</div><div class="val" style="font-size:15px;color:${s.net>=0?'var(--green)':'var(--red)'}">${fmt(s.net)}</div></div></div>
+          <div class="stat-card"><div class="stat-icon">⏳</div><div class="stat-info"><div class="lbl">المتبقي</div><div class="val" style="font-size:15px;color:var(--yellow)">${fmt(s.totalRemaining)}</div></div></div>
+        </div>
+        <div class="section-card" style="margin-bottom:16px;background:var(--surface2)">
+          <div class="sc-header"><h3>📈 الرسم البياني للأرباح</h3></div>
+          <div style="padding:16px 20px"><canvas id="monthlyProfitChart" style="width:100%;height:260px;display:block"></canvas></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div class="section-card" style="margin-bottom:0"><div class="sc-header"><h3>🏷️ أعلى فئات الإيرادات</h3></div>${inCats.length ? inCats.map(r=>`<div class="row"><div class="row-info"><div class="name">${r.category}</div></div><span class="badge bg-green">${fmt(r.total)}</span></div>`).join('') : '<div class="empty-state"><div class="ei">📈</div><p>لا توجد إيرادات لهذا الشهر</p></div>'}</div>
+          <div class="section-card" style="margin-bottom:0"><div class="sc-header"><h3>🏷️ أعلى فئات المصروفات</h3></div>${outCats.length ? outCats.map(r=>`<div class="row"><div class="row-info"><div class="name">${r.category}</div></div><span class="badge bg-red">${fmt(r.total)}</span></div>`).join('') : '<div class="empty-state"><div class="ei">📉</div><p>لا توجد مصروفات لهذا الشهر</p></div>'}</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function genEmpId() {
+  const row = dbGet("SELECT id FROM employees ORDER BY CAST(SUBSTR(id,5) AS INTEGER) DESC LIMIT 1");
+  if (!row) return 'EMP-0001';
+  return 'EMP-' + String(parseInt(row.id.split('-')[1]) + 1).padStart(4,'0');
+}
+function genArtId() {
+  const row = dbGet("SELECT id FROM artists ORDER BY CAST(SUBSTR(id,5) AS INTEGER) DESC LIMIT 1");
+  if (!row) return 'ART-0001';
+  return 'ART-' + String(parseInt(row.id.split('-')[1]) + 1).padStart(4,'0');
+}
+function genPrjId() {
+  const row = dbGet("SELECT id FROM projects ORDER BY CAST(SUBSTR(id,5) AS INTEGER) DESC LIMIT 1");
+  if (!row) return 'PRJ-0001';
+  return 'PRJ-' + String(parseInt(row.id.split('-')[1]) + 1).padStart(4,'0');
+}
+function genConId() {
+  const row = dbGet("SELECT id FROM contracts ORDER BY id DESC LIMIT 1");
+  if (!row) return 'CON-0001';
+  return 'CON-' + String(parseInt(row.id.split('-')[1]) + 1).padStart(4,'0');
+}
+
+function statusBadgePrj(status) {
+  const map = {'تخطيط':'bg-blue','تصوير':'bg-purple','مونتاج':'bg-cyan','مكتمل':'bg-green','موقوف':'bg-red'};
+  return `<span class="badge ${map[status]||'bg-gray'}">${status}</span>`;
+}
+
+function getProjectPaymentSummary(project) {
+  const total = parseFloat(project?.budget) || 0;
+  const paid = dbGet(
+    `SELECT COALESCE(SUM(amount),0) as t
+     FROM account_records
+     WHERE account_type='إيراد' AND category='دفعة عميل' AND status!='ملغي' AND notes LIKE ?`,
+    [`%${project?.id || ''}%`]
+  )?.t || 0;
+  const remaining = Math.max(0, total - paid);
+  let status = 'غير مدفوع';
+  if (total <= 0) status = 'بدون ميزانية';
+  else if (paid <= 0) status = 'غير مدفوع';
+  else if (remaining <= 0) status = 'مدفوع بالكامل';
+  else status = 'مدفوع جزئياً';
+  return { total, paid, remaining, status };
+}
+
+
+function autoAddAccountRecord({accountType='مصروف', category, amount=0, relatedParty='', paymentMethod='نقدي', status='مؤكد', notes='', month=''}) {
+  const safeAmount = parseFloat(amount) || 0;
+  if (safeAmount <= 0) return false;
+  const accountMonth = month || thisMonth();
+  dbRun(`INSERT INTO account_records(account_type,category,amount,related_party,payment_method,account_month,status,notes,recorded_by,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)`,
+    [accountType, category, safeAmount, relatedParty, paymentMethod, accountMonth, status, notes, currentUser?.id || 'system', today()]);
+  updateFinanceSummary();
+  return true;
+}
+
+
+// ══════════════════════════════════════════
+//  ALERT / MODAL
+// ══════════════════════════════════════════
+function showAlert(msg, type='success') {
+  const el = document.getElementById('alertBox');
+  el.textContent = msg;
+  el.className = 'alert' + (type==='error' ? ' error':'');
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'), 3200);
+}
+function openModal(html) {
+  document.getElementById('modalBox').innerHTML = html;
+  document.getElementById('modalOverlay').classList.remove('hidden');
+}
+function closeModal() { document.getElementById('modalOverlay').classList.add('hidden'); }
+function closeModalOut(e) { if(e.target===document.getElementById('modalOverlay')) closeModal(); }
+
+// ══════════════════════════════════════════
+//  AUTH
+// ══════════════════════════════════════════
+function doLogin() {
+  const pin = normalizePin(document.getElementById('loginPin').value);
+  if (!isValidPin(pin)) { showAlert('أدخل رمز PIN صحيحاً','error'); return; }
+  const emp = dbGet('SELECT * FROM employees WHERE pin=?',[pin]);
+  if (!emp) { showAlert('رمز PIN غير صحيح','error'); return; }
+  if (!emp.active) { showAlert('هذا الحساب موقوف. تواصل مع مدير النظام.','error'); return; }
+  const perms = emp.permissions
+    ? [...new Set(emp.permissions.split(',').map(p=>String(p).trim()).filter(Boolean))]
+    : [];
+  if (!perms.length) { showAlert('لا توجد صلاحيات لهذا الحساب.','error'); return; }
+  currentUser = {...emp, permissionsList: perms};
+  document.getElementById('loginPage').classList.add('hidden');
+  document.getElementById('appPage').classList.remove('hidden');
+  document.getElementById('sidebarName').textContent = emp.name;
+  const rt = document.getElementById('sidebarRole');
+  rt.textContent = emp.role;
+  const rc = ROLES[emp.role] || {};
+  if (rc.bg) { rt.style.background=rc.bg; rt.style.color=rc.color; rt.style.borderColor=rc.border; }
+  buildMenu();
+  dbLog('LOGIN', `تسجيل دخول: ${emp.name}`);
+  updateMobileTopbar();
+  closeSidebar();
+  const startSection = ['dashboard','viewer','projects','artists','accounts','contracts','employees','sql']
+    .find(section => perms.includes(section));
+  navigateTo(startSection || perms[0]);
+}
+
+function appendLoginPin(digit) {
+  const input = document.getElementById('loginPin');
+  if (!input) return;
+  const nextValue = normalizePin((input.value || '') + String(digit || ''));
+  if (nextValue.length > 10) return;
+  input.value = nextValue;
+  input.focus();
+}
+
+function backspaceLoginPin() {
+  const input = document.getElementById('loginPin');
+  if (!input) return;
+  input.value = normalizePin(input.value).slice(0, -1);
+  input.focus();
+}
+
+function clearLoginPin() {
+  const input = document.getElementById('loginPin');
+  if (!input) return;
+  input.value = '';
+  input.focus();
+}
+
+function doLogout() {
+  dbLog('LOGOUT', `تسجيل خروج: ${currentUser?.name}`);
+  currentUser = null;
+  document.getElementById('loginPage').classList.remove('hidden');
+  document.getElementById('appPage').classList.add('hidden');
+  document.getElementById('loginPin').value='';
+  closeSidebar();
+  updateMobileTopbar();
+}
+
+// ══════════════════════════════════════════
+//  MENU
+// ══════════════════════════════════════════
+function buildMenu() {
+  const menu = document.getElementById('sidebarMenu');
+  menu.innerHTML = '';
+  ALL_PERMS.filter(p=>p.key!=='sql').forEach(p => {
+    if (!currentUser.permissionsList.includes(p.key)) return;
+    const btn = document.createElement('button');
+    btn.className='nav-btn'; btn.id='nav-'+p.key;
+    btn.innerHTML=`<span class="ni">${p.icon}</span> ${p.label}`;
+    btn.onclick=()=>navigateTo(p.key);
+    menu.appendChild(btn);
+  });
+  const sqlBtn = document.getElementById('nav-sql');
+  if (sqlBtn) sqlBtn.style.display = currentUser.permissionsList.includes('sql') ? 'flex' : 'none';
+}
+
+function setActive(s) {
+  activeSection = s;
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const el = document.getElementById('nav-'+s);
+  if (el) el.classList.add('active');
+}
+
+function navigateTo(section) {
+  if (!currentUser.permissionsList.includes(section)) { showAlert('ليس لديك صلاحية','error'); return; }
+  setActive(section);
+  updateMobileTopbar(section);
+  closeSidebar();
+  ({
+    dashboard: showDashboard,
+    viewer:    ()=>showViewer(),
+    projects:  ()=>showProjects(),
+    artists:   ()=>showArtists(),
+    accounts:  ()=>showAccounts(),
+    contracts: ()=>showContracts(),
+    employees: ()=>showEmployees(),
+    sql:       showSQLConsole,
+  })[section]?.();
+}
+
+// ══════════════════════════════════════════
+//  EXPORT / IMPORT
+// ══════════════════════════════════════════
+function exportDB() {
+  const data = DB.export();
+  const blob = new Blob([data], {type:'application/octet-stream'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download=`production_co_${today()}.db`; a.click();
+  URL.revokeObjectURL(url);
+  showAlert('تم تصدير قاعدة البيانات 💾');
+}
+function importDB(event) {
+  const file = event.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      DB = new SQL.Database(new Uint8Array(e.target.result));
+      migrateSchema();
+      updateFinanceSummary();
+      persistDB(); showAlert('تم الاستيراد بنجاح 📂');
+      if (currentUser) navigateTo(activeSection||'dashboard');
+    } catch(err) { showAlert('ملف غير صالح','error'); }
+  };
+  reader.readAsArrayBuffer(file);
+  event.target.value='';
+}
+
+// ══════════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════════
+function showDashboard() {
+  setActive('dashboard');
+  const prjCount   = dbGet('SELECT COUNT(*) as c FROM projects')?.c || 0;
+  const artCount   = dbGet('SELECT COUNT(*) as c FROM artists WHERE active=1')?.c || 0;
+  const empCount   = dbGet('SELECT COUNT(*) as c FROM employees WHERE active=1')?.c || 0;
+  const conActive  = dbGet("SELECT COUNT(*) as c FROM contracts WHERE status='نشط'")?.c || 0;
+  const totalProjectBudgets = dbGet('SELECT COALESCE(SUM(budget),0) as t FROM projects')?.t || 0;
+  const totalPaid  = dbGet('SELECT COALESCE(SUM(paid_amount),0) as t FROM contracts')?.t || 0;
+  const totalOutstanding = dbAll('SELECT COALESCE(agreed_amount,0)-COALESCE(paid_amount,0) as rem FROM contracts').reduce((s,r)=>s+Math.max(0,r.rem||0),0);
+  updateFinanceSummary();
+  const finance = dbGet('SELECT * FROM finance_summary WHERE id=1') || {};
+  const totalRevenue = finance.total_revenue || 0;
+  const totalExpenses = finance.total_expenses || 0;
+  const totalBudget = finance.net_balance || 0;
+  const netProfit = totalBudget;
+  const activePrj  = dbGet("SELECT COUNT(*) as c FROM projects WHERE status IN ('تصوير','تخطيط','مونتاج')")?.c || 0;
+  const monthlyData = getMonthlyFinanceData(6);
+  const outstandingContracts = getOutstandingContracts(5);
+
+  const recentPrj = dbAll("SELECT * FROM projects ORDER BY id DESC LIMIT 4");
+  const recentCon = dbAll(`SELECT c.*, a.name as aname, p.title as ptitle FROM contracts c
+    LEFT JOIN artists a ON c.artist_id=a.id LEFT JOIN projects p ON c.project_id=p.id
+    ORDER BY c.id DESC LIMIT 5`);
+
+  document.getElementById('mainContent').innerHTML = `
+    <div class="page-header">
+      <h2>🎬 لوحة التحكم الرئيسية</h2>
+      <p>${new Date().toLocaleDateString('ar-IQ',{year:'numeric',month:'long',day:'numeric'})} — مرحباً ${currentUser.name}</p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-icon">👤</div><div class="stat-info"><div class="lbl">إجمالي العملاء</div><div class="val">${prjCount}</div></div></div>
+      <div class="stat-card"><div class="stat-icon">▶️</div><div class="stat-info"><div class="lbl">العملاء النشطون</div><div class="val" style="color:var(--green)">${activePrj}</div></div></div>
+      <div class="stat-card"><div class="stat-icon">🎭</div><div class="stat-info"><div class="lbl">صناع المحتوى النشطون</div><div class="val">${artCount}</div></div></div>
+      <div class="stat-card"><div class="stat-icon">📋</div><div class="stat-info"><div class="lbl">عقود نشطة</div><div class="val">${conActive}</div></div></div>
+      <div class="stat-card"><div class="stat-icon">💼</div><div class="stat-info"><div class="lbl">الميزانية الكلية الحالية</div><div class="val" style="font-size:15px;color:${totalBudget>=0?'var(--green)':'var(--red)'}">${fmt(totalBudget)}</div></div></div>
+      <div class="stat-card"><div class="stat-icon">💼</div><div class="stat-info"><div class="lbl">إجمالي ميزانيات العملاء</div><div class="val" style="font-size:15px">${fmt(totalProjectBudgets)}</div></div></div>
+      <div class="stat-card"><div class="stat-icon">📈</div><div class="stat-info"><div class="lbl">إجمالي المبالغ المحصّلة</div><div class="val" style="font-size:15px;color:var(--green)">${fmt(totalRevenue)}</div></div></div>
+      <div class="stat-card"><div class="stat-icon">📉</div><div class="stat-info"><div class="lbl">إجمالي المصروفات</div><div class="val" style="font-size:15px;color:var(--red)">${fmt(totalExpenses)}</div></div></div>
+      <div class="stat-card"><div class="stat-icon">⚖️</div><div class="stat-info"><div class="lbl">صافي الميزانية</div><div class="val" style="font-size:15px;color:${netProfit>=0?'var(--green)':'var(--red)'}">${fmt(netProfit)}</div></div></div>
+      <div class="stat-card"><div class="stat-icon">⏳</div><div class="stat-info"><div class="lbl">إجمالي المبالغ المتبقية</div><div class="val" style="font-size:15px;color:var(--yellow)">${fmt(totalOutstanding)}</div></div></div>
+    </div>
+
+    ${totalOutstanding>0 ? `<div class="section-card" style="margin-bottom:20px;border-color:var(--yellow)"><div class="sc-header"><h3>🔔 تنبيه عند وجود مبالغ متبقية</h3><span class="badge bg-yellow">${outstandingContracts.length} عقود</span></div>${outstandingContracts.map(c=>`<div class="row"><div class="row-info"><div class="name">${c.aname||c.artist_id}</div><div class="sub">${c.ptitle||c.project_id} | ${c.role}</div></div><div class="row-meta"><span class="badge bg-red">${fmt(Math.max(0,(c.agreed_amount||0)-(c.paid_amount||0)))}</span><button class="btn btn-warning btn-sm" onclick="openPayContract('${c.id}',${c.paid_amount||0},${c.agreed_amount||0})">💵 تسديد</button></div></div>`).join('')}</div>` : `<div class="section-card" style="margin-bottom:20px;border-color:var(--green)"><div class="sc-header"><h3>🔔 تنبيه الدفعات</h3></div><div class="empty-state" style="padding:22px"><div class="ei">✅</div><p>لا توجد مبالغ متبقية حالياً</p></div></div>`}
+
+    <div class="section-card" style="margin-bottom:20px"><div class="sc-header"><h3>📈 رسوم بيانية للأرباح</h3><button class="btn btn-danger btn-sm" onclick="exportMonthlyReportPDF('${thisMonth()}')">📄 تقرير هذا الشهر PDF</button></div><div style="padding:18px 22px"><canvas id="dashboardProfitChart" style="width:100%;height:280px;display:block"></canvas></div></div>
+
+    <div class="section-card" style="margin-bottom:20px">
+      <div class="sc-header"><h3>⚡ وصول سريع</h3></div>
+      <div style="padding:18px 22px;display:flex;gap:12px;flex-wrap:wrap">
+        ${currentUser.permissionsList.includes('accounts') ? `<button class="btn btn-success" onclick="navigateTo('accounts')">💰 فتح الحسابات</button>` : ''}
+        ${currentUser.permissionsList.includes('projects') ? `<button class="btn btn-purple" onclick="navigateTo('projects')">👤 العملاء</button>` : ''}
+        ${currentUser.permissionsList.includes('contracts') ? `<button class="btn btn-cyan" onclick="navigateTo('contracts')">📋 العقود</button>` : ''}
+        ${currentUser.permissionsList.includes('employees') ? `<button class="btn btn-warning" onclick="navigateTo('employees')">👥 الموظفون</button>` : ''}
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <div class="section-card">
+        <div class="sc-header"><h3>👤 أحدث العملاء</h3></div>
+        ${recentPrj.length===0?'<div class="empty-state"><div class="ei">🎬</div><p>لا يوجد عملاء</p></div>' : recentPrj.map(p=>`<div class="row"><div class="row-info"><div class="name">${p.title}</div><div class="sub">${p.type} | ${p.director||'—'}</div></div><div class="row-meta">${statusBadgePrj(p.status)}<span class="badge bg-gold" style="font-size:11px">${fmt(p.budget)}</span></div></div>`).join('')}
+      </div>
+      <div class="section-card">
+        <div class="sc-header"><h3>📋 أحدث العقود</h3></div>
+        ${recentCon.length===0?'<div class="empty-state"><div class="ei">📋</div><p>لا عقود</p></div>' : recentCon.map(c=>`<div class="row"><div class="row-info"><div class="name">${c.aname||c.artist_id}</div><div class="sub">${c.ptitle||c.project_id} | ${c.role}</div></div><div class="row-meta"><span class="badge bg-green">${fmt(c.agreed_amount)}</span></div></div>`).join('')}
+      </div>
+    </div>`;
+  setTimeout(()=>drawProfitChart('dashboardProfitChart', monthlyData),0);
+}
+
+
+// ══════════════════════════════════════════
+//  PROJECTS
+// ══════════════════════════════════════════
+function matchViewerText(filter, values=[]) {
+  const q = String(filter || '').trim().toLowerCase();
+  if (!q) return true;
+  return values.some(v => String(v || '').toLowerCase().includes(q));
+}
+
+function renderViewerActions(active='') {
+  const btn = (key, label, icon, fn) => `<button class="btn ${active===key ? 'btn-primary' : 'btn-ghost'}" onclick="${fn}">${icon} ${label}</button>`;
+  return `
+    <div class="section-card" style="margin-bottom:20px">
+      <div class="sc-header"><h3>📖 صفحات العرض فقط</h3></div>
+      <div style="padding:18px 22px;display:flex;gap:12px;flex-wrap:wrap">
+        ${btn('artists-info','معلومات صناع المحتوى','🎭',"showViewerArtistsInfo()")}
+        ${btn('projects-info','معلومات العملاء','👤',"showViewerProjectsInfo()")}
+        ${btn('artists-accounts','حسابات صناع المحتوى','💸',"showViewerArtistsAccounts()")}
+        ${btn('projects-accounts','حسابات العملاء','💰',"showViewerProjectsAccounts()")}
+      </div>
+    </div>
+  `;
+}
+
+function showViewer() {
+  setActive('viewer');
+  const artists = dbAll('SELECT * FROM artists ORDER BY id DESC');
+  const projects = dbAll('SELECT * FROM projects ORDER BY id DESC');
+  const totalArtistRemaining = artists.reduce((s,a)=>s + (getArtistPaymentSummary(a).remaining || 0), 0);
+  const totalProjectRemaining = projects.reduce((s,p)=>s + (getProjectPaymentSummary(p).remaining || 0), 0);
+
+  document.getElementById('mainContent').innerHTML = `
+    <div class="page-header">
+      <h2>📖 صفحة العرض</h2>
+      <p>اختَر صفحة مستقلة لعرض العملاء أو صناع المحتوى أو الحسابات الخاصة بكل فئة</p>
+    </div>
+
+    <div class="stats-grid" style="margin-bottom:20px">
+      <div class="stat-card"><div class="stat-icon">🎭</div><div class="stat-info"><div class="lbl">صناع المحتوى</div><div class="val">${artists.length}</div></div></div>
+      <div class="stat-card"><div class="stat-icon">👤</div><div class="stat-info"><div class="lbl">العملاء</div><div class="val">${projects.length}</div></div></div>
+      <div class="stat-card"><div class="stat-icon">💸</div><div class="stat-info"><div class="lbl">المتبقي لصناع المحتوى</div><div class="val" style="font-size:15px;color:var(--red)">${fmt(totalArtistRemaining)}</div></div></div>
+      <div class="stat-card"><div class="stat-icon">💰</div><div class="stat-info"><div class="lbl">المتبقي من العملاء</div><div class="val" style="font-size:15px;color:var(--yellow)">${fmt(totalProjectRemaining)}</div></div></div>
+    </div>
+
+    ${renderViewerActions()}
+
+    <div class="section-card">
+      <div class="sc-header"><h3>🧭 اختر صفحة مستقلة</h3></div>
+      <div style="padding:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px">
+        <div class="project-card">
+          <div style="font-size:18px;font-weight:900;margin-bottom:8px">🎭 معلومات صناع المحتوى</div>
+          <div style="color:var(--muted);font-size:14px;margin-bottom:14px">عرض البيانات الأساسية لصناع المحتوى بدون تعديل.</div>
+          <button class="btn btn-cyan" onclick="showViewerArtistsInfo()">فتح الصفحة</button>
+        </div>
+        <div class="project-card">
+          <div style="font-size:18px;font-weight:900;margin-bottom:8px">👤 معلومات العملاء</div>
+          <div style="color:var(--muted);font-size:14px;margin-bottom:14px">عرض بيانات العملاء وتفاصيلهم الأساسية فقط.</div>
+          <button class="btn btn-purple" onclick="showViewerProjectsInfo()">فتح الصفحة</button>
+        </div>
+        <div class="project-card">
+          <div style="font-size:18px;font-weight:900;margin-bottom:8px">💸 حسابات صناع المحتوى</div>
+          <div style="color:var(--muted);font-size:14px;margin-bottom:14px">عرض المستحقات والمدفوعات لصناع المحتوى.</div>
+          <button class="btn btn-warning" onclick="showViewerArtistsAccounts()">فتح الصفحة</button>
+        </div>
+        <div class="project-card">
+          <div style="font-size:18px;font-weight:900;margin-bottom:8px">💰 حسابات العملاء</div>
+          <div style="color:var(--muted);font-size:14px;margin-bottom:14px">عرض ميزانيات العملاء والمبالغ المستلمة والمتبقية.</div>
+          <button class="btn btn-success" onclick="showViewerProjectsAccounts()">فتح الصفحة</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function showViewerArtistsInfo(filter='') {
+  setActive('viewer');
+  const safeFilter = escapeHtml(filter);
+  const artists = dbAll('SELECT * FROM artists ORDER BY id DESC')
+    .filter(a => matchViewerText(filter, [a.id, a.name, a.artist_type, a.phone, a.email, a.nationality]));
+  document.getElementById('mainContent').innerHTML = `
+    <div class="page-header"><h2>🎭 معلومات صناع المحتوى</h2><p>عرض فقط بدون تعديل</p></div>
+    ${renderViewerActions('artists-info')}
+    <div class="section-card">
+      <div class="sc-header">
+        <h3>🎭 جميع صناع المحتوى</h3>
+        <input class="search-bar" style="width:280px" placeholder="🔍 بحث..." oninput="showViewerArtistsInfo(this.value)" value="${safeFilter}">
+      </div>
+      ${artists.length===0 ? '<div class="empty-state"><div class="ei">🎭</div><p>لا توجد نتائج مطابقة</p></div>' : artists.map(a=>`
+        <div class="row">
+          <div class="row-info" style="flex:1">
+            <div class="name">${a.name} <span class="id-badge">${a.id}</span></div>
+            <div class="sub">الفئة: ${artistLevelBadge(a.artist_type)} | الجنسية: ${a.nationality||'—'} | الهاتف: ${a.phone||'—'}</div>
+            <div class="sub">البريد: ${a.email||'—'} | طريقة الدفع: ${a.payment_method||'—'} | الحالة: ${a.active ? 'نشط' : 'موقوف'}</div>
+            <div class="sub">المبلغ المسجل: <strong style="color:var(--accent2)">${fmtCurrency(getArtistStoredAmount(a), getArtistStoredCurrency(a), getArtistStoredCurrency(a)==='USD'?2:0)}</strong> | ما يعادله: <strong style="color:var(--green)">${fmt(a.base_salary)}</strong></div>
+          </div>
+        </div>`).join('')}
+    </div>
+  `;
+}
+
+function showViewerProjectsInfo(filter='') {
+  setActive('viewer');
+  const safeFilter = escapeHtml(filter);
+  const projects = dbAll('SELECT * FROM projects ORDER BY id DESC')
+    .filter(p => matchViewerText(filter, [p.id, p.title, p.type, p.director, p.start_date, p.end_date, p.status]));
+  document.getElementById('mainContent').innerHTML = `
+    <div class="page-header"><h2>👤 معلومات العملاء</h2><p>عرض فقط بدون تعديل</p></div>
+    ${renderViewerActions('projects-info')}
+    <div class="section-card">
+      <div class="sc-header">
+        <h3>👤 جميع العملاء</h3>
+        <input class="search-bar" style="width:280px" placeholder="🔍 بحث..." oninput="showViewerProjectsInfo(this.value)" value="${safeFilter}">
+      </div>
+      ${projects.length===0 ? '<div class="empty-state"><div class="ei">👤</div><p>لا توجد نتائج مطابقة</p></div>' : projects.map(p=>`
+        <div class="row">
+          <div class="row-info" style="flex:1">
+            <div class="name">${p.title} <span class="id-badge">${p.id}</span></div>
+            <div class="sub">النوع: ${p.type||'—'} | المشرف: ${p.director||'—'} | الحالة: ${statusBadgePrj(p.status)}</div>
+            <div class="sub">الفترة: ${p.start_date||'—'} → ${p.end_date||'—'} | طريقة الدفع: ${p.payment_method||'—'}</div>
+            <div class="sub">الميزانية: <strong style="color:var(--accent2)">${fmt(p.budget)}</strong> | الوصف: ${p.description||'—'}</div>
+          </div>
+        </div>`).join('')}
+    </div>
+  `;
+}
+
+function showViewerArtistsAccounts(filter='') {
+  setActive('viewer');
+  const safeFilter = escapeHtml(filter);
+  const artists = dbAll('SELECT * FROM artists ORDER BY id DESC')
+    .map(a => ({ ...a, summary: getArtistPaymentSummary(a) }))
+    .filter(a => matchViewerText(filter, [a.id, a.name, a.artist_type, a.phone, a.nationality, a.summary.status]));
+  document.getElementById('mainContent').innerHTML = `
+    <div class="page-header"><h2>💸 حسابات صناع المحتوى</h2><p>عرض فقط بدون تعديل</p></div>
+    ${renderViewerActions('artists-accounts')}
+    <div class="section-card">
+      <div class="sc-header">
+        <h3>💸 حسابات صناع المحتوى</h3>
+        <input class="search-bar" style="width:280px" placeholder="🔍 بحث..." oninput="showViewerArtistsAccounts(this.value)" value="${safeFilter}">
+      </div>
+      ${artists.length===0 ? '<div class="empty-state"><div class="ei">💸</div><p>لا توجد نتائج مطابقة</p></div>' : artists.map(a=>`
+        <div class="row">
+          <div class="row-info" style="flex:1">
+            <div class="name">${a.name} <span class="id-badge">${a.id}</span></div>
+            <div class="sub">الإجمالي: <strong style="color:var(--accent2)">${fmt(a.summary.total)}</strong> | المدفوع: <strong style="color:var(--green)">${fmt(a.summary.paid)}</strong> | المتبقي: <strong style="color:${a.summary.remaining>0?'var(--red)':'var(--green)'}">${fmt(a.summary.remaining)}</strong></div>
+            <div class="sub">الحالة: ${paymentStatusBadge(a.summary.status)} | طريقة الدفع: ${a.payment_method||'—'} | الحساب البنكي: ${a.bank_account||'—'}</div>
+          </div>
+        </div>`).join('')}
+    </div>
+  `;
+}
+
+function showViewerProjectsAccounts(filter='') {
+  setActive('viewer');
+  const safeFilter = escapeHtml(filter);
+  const projects = dbAll('SELECT * FROM projects ORDER BY id DESC')
+    .map(p => ({ ...p, summary: getProjectPaymentSummary(p) }))
+    .filter(p => matchViewerText(filter, [p.id, p.title, p.type, p.director, p.summary.status]));
+  document.getElementById('mainContent').innerHTML = `
+    <div class="page-header"><h2>💰 حسابات العملاء</h2><p>عرض فقط بدون تعديل</p></div>
+    ${renderViewerActions('projects-accounts')}
+    <div class="section-card">
+      <div class="sc-header">
+        <h3>💰 حسابات العملاء</h3>
+        <input class="search-bar" style="width:280px" placeholder="🔍 بحث..." oninput="showViewerProjectsAccounts(this.value)" value="${safeFilter}">
+      </div>
+      ${projects.length===0 ? '<div class="empty-state"><div class="ei">💰</div><p>لا توجد نتائج مطابقة</p></div>' : projects.map(p=>`
+        <div class="row">
+          <div class="row-info" style="flex:1">
+            <div class="name">${p.title} <span class="id-badge">${p.id}</span></div>
+            <div class="sub">الميزانية: <strong style="color:var(--accent2)">${fmt(p.summary.total)}</strong> | المستلم: <strong style="color:var(--green)">${fmt(p.summary.paid)}</strong> | المتبقي: <strong style="color:${p.summary.remaining>0?'var(--yellow)':'var(--green)'}">${fmt(p.summary.remaining)}</strong></div>
+            <div class="sub">الحالة: ${paymentStatusBadge(p.summary.status)} | طريقة الدفع: ${p.payment_method||'—'} | نوع العميل: ${p.type||'—'}</div>
+          </div>
+        </div>`).join('')}
+    </div>
+  `;
+}
+
+function showProjects(filter='', tab='list') {
+  setActive('projects');
+  const all = filter
+    ? dbAll("SELECT * FROM projects WHERE title LIKE ? OR type LIKE ? OR director LIKE ? ORDER BY id DESC",
+            [`%${filter}%`,`%${filter}%`,`%${filter}%`])
+    : dbAll("SELECT * FROM projects ORDER BY id DESC");
+
+  document.getElementById('mainContent').innerHTML = `
+    <div class="page-header"><h2>👤 إدارة العملاء</h2><p>${all.length} عميل</p></div>
+    <div class="tab-bar">
+      <button class="tab-btn ${tab==='list'?'active':''}" onclick="showProjects('','list')">📋 قائمة العملاء</button>
+      <button class="tab-btn ${tab==='add'?'active':''}" onclick="showProjects('','add')">➕ عميل جديد</button>
+    </div>
+    ${tab==='add' ? `
+      <div class="form-card">
+        <h3>➕ إضافة عميل جديد</h3>
+        <div class="fg2">
+          <div class="field"><label>اسم العميل</label><input id="pTitle" placeholder="اسم العميل"></div>
+          <div class="field"><label>نوع العميل / الخدمة</label>
+            <select id="pType"><option value="">-- اختر --</option>${PROJECT_TYPES.map(t=>`<option>${t}</option>`).join('')}</select></div>
+          <div class="field"><label>الميزانية (د.ع)</label><input id="pBudget" type="number" placeholder="0"></div>
+          <div class="field"><label>المخرج / المشرف</label><input id="pDir" placeholder="اسم المخرج"></div>
+          <div class="field"><label>تاريخ البدء</label><input id="pStart" type="date"></div>
+          <div class="field"><label>تاريخ الانتهاء المتوقع</label><input id="pEnd" type="date"></div>
+          <div class="field"><label>دفع الحساب</label><select id="pPay">${PAYMENT_METHODS.map(m=>`<option value="${m}">${m}</option>`).join('')}</select></div>
+        </div>
+        <div class="fg1"><div class="field"><label>وصف العميل</label><textarea id="pDesc" placeholder="نبذة عن العمل الفني..."></textarea></div></div>
+        <button class="btn btn-success" onclick="saveProject()">✅ حفظ العميل</button>
+      </div>
+    ` : `
+      <div class="section-card">
+        <div class="sc-header">
+          <h3>👤 جميع العملاء</h3>
+          <input class="search-bar" style="width:250px" placeholder="🔍 بحث..." oninput="showProjects(this.value,'list')" value="${filter}">
+        </div>
+        ${all.length===0 ? '<div class="empty-state"><div class="ei">🎬</div><p>لا يوجد عملاء</p></div>'
+          : all.map(p=>{
+              const contractsCount = dbGet('SELECT COUNT(*) as c FROM contracts WHERE project_id=?',[p.id])?.c||0;
+              const paidCon = dbGet('SELECT COALESCE(SUM(paid_amount),0) as t FROM contracts WHERE project_id=?',[p.id])?.t||0;
+              const payment = getProjectPaymentSummary(p);
+              const pct = payment.total>0 ? Math.round((payment.paid/payment.total)*100) : 0;
+              return `<div class="row" style="flex-direction:column;align-items:stretch">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start">
+                  <div class="row-info">
+                    <div class="name">${p.title} <span class="id-badge">${p.id}</span></div>
+                    <div class="sub">🎞️ ${p.type} | 🎬 ${p.director||'—'} | 📅 ${p.start_date||'—'} → ${p.end_date||'—'} | 💳 ${p.payment_method||'نقدي'}</div>
+                    <div class="sub" style="margin-top:4px">💼 الميزانية: <strong style="color:var(--accent2)">${fmt(payment.total)}</strong> | 💵 دفعات العميل: <strong style="color:var(--green)">${fmt(payment.paid)}</strong> | ⏳ المتبقي: <strong style="color:var(--yellow)">${fmt(payment.remaining)}</strong></div>
+                    <div class="sub" style="margin-top:4px">💰 المدفوع للعقود: <strong style="color:var(--green)">${fmt(paidCon)}</strong> | 📋 ${contractsCount} عقد | ${payment.status}</div>
+                  </div>
+                  <div class="row-meta">
+                    ${statusBadgePrj(p.status)}
+                    <button class="btn btn-cyan btn-sm" onclick="openPayProject('${p.id}')">💵 استلام دفعة</button>
+                    <button class="btn btn-warning btn-sm" onclick="editProject('${p.id}')">✏️ تعديل</button>
+                    <button class="btn btn-purple btn-sm" onclick="editProjectStatus('${p.id}','${p.status}')">⚙️</button>
+                    <button class="btn btn-danger btn-sm" onclick="deleteProject('${p.id}')">🗑</button>
+                  </div>
+                </div>
+                <div class="progress-bar" style="margin-top:10px"><div class="progress-fill" style="width:${Math.min(pct,100)}%;background:${pct>=100?'var(--green)':pct>50?'var(--yellow)':'var(--accent)'}"></div></div>
+                <div style="font-size:12px;color:var(--muted);margin-top:4px">${pct}% من ميزانية العميل مستلمة</div>
+              </div>`;
+            }).join('')}
+      </div>
+    `}
+  `;
+}
+
+function saveProject() {
+  const title = document.getElementById('pTitle').value.trim();
+  const type  = document.getElementById('pType').value;
+  const budget= parseFloat(document.getElementById('pBudget').value)||0;
+  const dir   = document.getElementById('pDir').value.trim();
+  const start = document.getElementById('pStart').value;
+  const end   = document.getElementById('pEnd').value;
+  const pay   = document.getElementById('pPay').value;
+  const desc  = document.getElementById('pDesc').value.trim();
+  if (!title||!type) { showAlert('العنوان والنوع مطلوبان','error'); return; }
+  const id = genPrjId();
+  dbRun('INSERT INTO projects(id,title,type,status,budget,start_date,end_date,director,payment_method,description,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
+    [id,title,type,'تخطيط',budget,start,end,dir,pay,desc,today()]);
+  autoAddAccountRecord({
+    category:'ميزانية عميل',
+    amount:budget,
+    relatedParty:title,
+    paymentMethod:pay,
+    notes:`إضافة عميل جديد ${id} — ${type}`
+  });
+  dbLog('ADD_PROJECT',`عميل جديد: ${title} (${id})`);
+  showAlert(`تم إضافة العميل ✓${budget>0 ? ' وتمت إضافته للحسابات' : ''}`);
+  showProjects('','list');
+}
+
+function editProject(id) {
+  const p = dbGet('SELECT * FROM projects WHERE id=?',[id]);
+  if (!p) { showAlert('تعذر العثور على العميل','error'); return; }
+  openModal(`
+    <h3>✏️ تعديل معلومات العميل</h3>
+    <div class="fg2">
+      <div class="field"><label>اسم العميل</label><input id="epTitle" value="${p.title||''}" placeholder="اسم العميل"></div>
+      <div class="field"><label>نوع العميل / الخدمة</label>
+        <select id="epType">${PROJECT_TYPES.map(t=>`<option value="${t}" ${p.type===t?'selected':''}>${t}</option>`).join('')}</select></div>
+      <div class="field"><label>الميزانية (د.ع)</label><input id="epBudget" type="number" value="${p.budget||0}" placeholder="0"></div>
+      <div class="field"><label>المخرج / المشرف</label><input id="epDir" value="${p.director||''}" placeholder="اسم المخرج"></div>
+      <div class="field"><label>تاريخ البدء</label><input id="epStart" type="date" value="${p.start_date||''}"></div>
+      <div class="field"><label>تاريخ الانتهاء المتوقع</label><input id="epEnd" type="date" value="${p.end_date||''}"></div>
+      <div class="field"><label>دفع الحساب</label><select id="epPay">${PAYMENT_METHODS.map(m=>`<option value="${m}" ${(p.payment_method||'نقدي')===m?'selected':''}>${m}</option>`).join('')}</select></div>
+      <div class="field"><label>الحالة</label><select id="epStatus">${PROJECT_STATUS.map(s=>`<option value="${s}" ${p.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
+    </div>
+    <div class="fg1"><div class="field"><label>وصف العميل</label><textarea id="epDesc" placeholder="نبذة عن العمل الفني...">${p.description||''}</textarea></div></div>
+    <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+      <button class="btn btn-success" onclick="saveProjectEdit('${id}')">✅ حفظ التعديلات</button>
+      <button class="btn btn-ghost" onclick="closeModal()">إلغاء</button>
+    </div>`);
+}
+
+function saveProjectEdit(id) {
+  const title = document.getElementById('epTitle').value.trim();
+  const type = document.getElementById('epType').value;
+  const budget = parseFloat(document.getElementById('epBudget').value) || 0;
+  const dir = document.getElementById('epDir').value.trim();
+  const start = document.getElementById('epStart').value;
+  const end = document.getElementById('epEnd').value;
+  const pay = document.getElementById('epPay').value;
+  const status = document.getElementById('epStatus').value;
+  const desc = document.getElementById('epDesc').value.trim();
+  if (!title || !type) { showAlert('اسم العميل ونوعه مطلوبان','error'); return; }
+  dbRun('UPDATE projects SET title=?,type=?,status=?,budget=?,start_date=?,end_date=?,director=?,payment_method=?,description=? WHERE id=?',
+    [title,type,status,budget,start,end,dir,pay,desc,id]);
+  dbLog('EDIT_PROJECT',`تعديل معلومات العميل ${id}`);
+  closeModal(); showAlert('تم تعديل معلومات العميل ✓'); showProjects();
+}
+
+function openPayProject(id) {
+  const p = dbGet('SELECT * FROM projects WHERE id=?',[id]);
+  if (!p) { showAlert('تعذر العثور على العميل','error'); return; }
+  const payment = getProjectPaymentSummary(p);
+  openModal(`
+    <h3>💵 استلام دفعة من العميل ${p.title}</h3>
+    <div style="background:var(--surface2);border-radius:10px;padding:14px;margin-bottom:16px;font-size:14px">
+      <div>الميزانية: <strong style="color:var(--accent2)">${fmt(payment.total)}</strong></div>
+      <div>المدفوع من العميل: <strong style="color:var(--green)">${fmt(payment.paid)}</strong></div>
+      <div>المتبقي: <strong style="color:var(--yellow)">${fmt(payment.remaining)}</strong></div>
+      <div>طريقة الدفع الافتراضية: <strong style="color:var(--accent2)">${p.payment_method || 'نقدي'}</strong></div>
+    </div>
+    <div class="fg2">
+      <div class="field"><label>مبلغ الدفعة (د.ع)</label><input id="projectPayAmt" type="number" placeholder="0"></div>
+      <div class="field"><label>طريقة الدفع</label><select id="projectPayMethod">${PAYMENT_METHODS.map(m=>`<option value="${m}" ${(p.payment_method||'نقدي')===m?'selected':''}>${m}</option>`).join('')}</select></div>
+      <div class="field"><label>تاريخ الدفعة</label><input id="projectPayDate" type="date" value="${today()}"></div>
+      <div class="field"><label>الحالة</label><select id="projectPayStatus"><option value="مؤكد" selected>مؤكد</option><option value="مسودة">مسودة</option></select></div>
+    </div>
+    <div class="fg1"><div class="field"><label>ملاحظات</label><textarea id="projectPayNotes" placeholder="ملاحظات على الدفعة..."></textarea></div></div>
+    <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+      <button class="btn btn-success" onclick="savePayProject('${id}')">✅ حفظ الدفعة</button>
+      <button class="btn btn-ghost" onclick="closeModal()">إلغاء</button>
+    </div>`);
+}
+
+function savePayProject(id) {
+  const p = dbGet('SELECT * FROM projects WHERE id=?',[id]);
+  if (!p) { showAlert('تعذر العثور على العميل','error'); return; }
+  const amount = parseFloat(document.getElementById('projectPayAmt').value) || 0;
+  const paymentMethod = document.getElementById('projectPayMethod').value;
+  const paymentDate = document.getElementById('projectPayDate').value || today();
+  const status = document.getElementById('projectPayStatus').value;
+  const notes = document.getElementById('projectPayNotes').value.trim();
+  if (amount <= 0) { showAlert('أدخل مبلغ دفعة صحيح','error'); return; }
+  dbRun(`INSERT INTO account_records(account_type,category,amount,related_party,payment_method,account_month,status,notes,recorded_by,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)`,
+    ['إيراد','دفعة عميل',amount,p.title,paymentMethod,(paymentDate||today()).slice(0,7),status,`دفعة عميل ${id}${notes ? ' — ' + notes : ''}`,currentUser?.id || 'system',paymentDate]);
+  dbRun('UPDATE projects SET payment_method=? WHERE id=?',[paymentMethod,id]);
+  updateFinanceSummary();
+  dbLog('PAY_PROJECT',`دفعة عميل ${id} بمبلغ ${fmt(amount)}`);
+  closeModal(); showAlert('تم تسجيل دفعة العميل ✓'); showProjects();
+}
+
+function editProjectStatus(id, currentStatus) {
+  openModal(`
+    <h3>⚙️ تعديل حالة العميل</h3>
+    <div class="field"><label>الحالة الجديدة</label>
+      <select id="newStatus">
+        ${PROJECT_STATUS.map(s=>`<option ${s===currentStatus?'selected':''}>${s}</option>`).join('')}
+      </select></div>
+    <div style="display:flex;gap:10px;margin-top:16px">
+      <button class="btn btn-success" onclick="saveProjectStatus('${id}')">💾 حفظ</button>
+      <button class="btn btn-ghost" onclick="closeModal()">إلغاء</button>
+    </div>`);
+}
+function saveProjectStatus(id) {
+  const s = document.getElementById('newStatus').value;
+  dbRun('UPDATE projects SET status=? WHERE id=?',[s,id]);
+  dbLog('UPDATE_PROJECT',`تحديث حالة عميل ${id} إلى ${s}`);
+  closeModal(); showAlert('تم التحديث ✓'); showProjects();
+}
+function deleteProject(id) {
+  if (!confirm('حذف هذا العميل وجميع عقوده؟')) return;
+  dbRun('DELETE FROM contracts WHERE project_id=?',[id]);
+  dbRun('DELETE FROM projects WHERE id=?',[id]);
+  dbLog('DELETE_PROJECT',`حذف عميل ${id}`);
+  showAlert('تم الحذف'); showProjects();
+}
+
+// ══════════════════════════════════════════
+//  ARTISTS
+// ══════════════════════════════════════════
+function getArtistPaymentSummary(a) {
+  const total = parseFloat(a?.base_salary)||0;
+  const paid = parseFloat(a?.collected_amount)||0;
+  const remaining = Math.max(0, total - paid);
+  let status = a?.payment_status || 'غير مدفوع';
+  if (total <= 0) status = 'مجاني';
+  else if (paid <= 0) status = 'غير مدفوع';
+  else if (remaining <= 0) status = 'مدفوع بالكامل';
+  else status = 'مدفوع جزئياً';
+  return { total, paid, remaining, status };
+}
+
+function paymentStatusBadge(status) {
+  const map = { 'غير مدفوع':'bg-red', 'مدفوع جزئياً':'bg-yellow', 'مدفوع بالكامل':'bg-green', 'مجاني':'bg-cyan', 'بدون ميزانية':'bg-gray' };
+  return `<span class="badge ${map[status]||'bg-gray'}">${status}</span>`;
+}
+
+function openPayArtist(id) {
+  const a = dbGet('SELECT * FROM artists WHERE id=?',[id]);
+  if (!a) return;
+  const s = getArtistPaymentSummary(a);
+  const logs = dbAll('SELECT * FROM artist_payment_logs WHERE artist_id=? ORDER BY id DESC LIMIT 8',[id]);
+  openModal(`
+    <h3>💵 تسديد صانع المحتوى: ${a.name}</h3>
+    <div class="salary-summary">
+      <div class="salary-row"><span>إجمالي الأجر</span><span class="salary-total">${fmt(s.total)}</span></div>
+      <div class="salary-row"><span>المحصّل</span><span class="salary-plus">${fmt(s.paid)}</span></div>
+      <div class="salary-row"><span>المتبقي</span><span class="salary-minus">${fmt(s.remaining)}</span></div>
+      <div class="salary-row"><span>الحالة</span><span>${paymentStatusBadge(s.status)}</span></div>
+    </div>
+    <div class="fg2">
+      <div class="field"><label>مبلغ الدفعة (د.ع)</label><input id="artistPayAmt" type="number" placeholder="0" max="${s.remaining}"></div>
+      <div class="field"><label>طريقة الدفع</label><select id="artistPayMethod">${PAYMENT_METHODS.map(m=>`<option value="${m}" ${m===(a.payment_method||'تحويل بنكي')?'selected':''}>${m}</option>`).join('')}</select></div>
+    </div>
+    <div class="fg1"><div class="field"><label>ملاحظات</label><textarea id="artistPayNotes" placeholder="ملاحظات على التحصيل..."></textarea></div></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-success" onclick="saveArtistPayment('${id}')">✅ تسديد جزئي</button>
+      <button class="btn btn-warning" onclick="payArtistFull('${id}')">💯 تسديد كلي</button>
+      <button class="btn btn-ghost" onclick="closeModal()">إلغاء</button>
+    </div>
+    <div class="divider"></div>
+    <h3 style="font-size:16px;margin-bottom:12px">🧾 آخر التحصيلات</h3>
+    ${logs.length ? logs.map(l=>`<div class="row"><div class="row-info"><div class="name">${fmt(l.amount)}</div><div class="sub">${l.created_at||''} | ${l.payment_method||'—'}</div>${l.notes?`<div class="sub">${l.notes}</div>`:''}</div></div>`).join('') : '<div class="empty-state" style="padding:18px"><p>لا توجد تحصيلات بعد</p></div>'}
+  `);
+}
+
+function saveArtistPayment(id) {
+  const a = dbGet('SELECT * FROM artists WHERE id=?',[id]);
+  if (!a) return;
+  const s = getArtistPaymentSummary(a);
+  if (s.remaining <= 0) { showAlert('تم تسديد هذا الحساب بالكامل','error'); return; }
+  const amt = parseFloat(document.getElementById('artistPayAmt').value)||0;
+  const payMethod = document.getElementById('artistPayMethod').value;
+  const notes = document.getElementById('artistPayNotes').value.trim();
+  if (amt <= 0) { showAlert('أدخل مبلغاً صحيحاً','error'); return; }
+  if (amt > s.remaining) { showAlert('المبلغ أكبر من المتبقي','error'); return; }
+  const newPaid = s.paid + amt;
+  const newStatus = newPaid >= s.total ? 'مدفوع بالكامل' : 'مدفوع جزئياً';
+  dbRun('UPDATE artists SET collected_amount=?, payment_status=?, payment_method=? WHERE id=?',[newPaid,newStatus,payMethod,id]);
+  dbRun("INSERT INTO artist_payment_logs(artist_id,amount,payment_method,notes,recorded_by,created_at) VALUES(?,?,?,?,?,datetime(\"now\"))",[id,amt,payMethod,notes,currentUser?.id||'system']);
+  autoAddAccountRecord({
+    accountType:'إيراد',
+    category:'تحصيل من صانع محتوى',
+    amount:amt,
+    relatedParty:a.name,
+    paymentMethod:payMethod,
+    status:'مؤكد',
+    notes: notes || `تحصيل جزئي من صانع المحتوى ${a.id}`
+  });
+  dbLog('PAY_ARTIST',`تحصيل ${fmt(amt)} من صانع المحتوى ${a.name} (${id})`);
+  closeModal();
+  showAlert('تم تسجيل التحصيل ✓');
+  showArtists();
+}
+
+function payArtistFull(id) {
+  const a = dbGet('SELECT * FROM artists WHERE id=?',[id]);
+  if (!a) return;
+  const s = getArtistPaymentSummary(a);
+  if (s.remaining <= 0) { showAlert('لا يوجد مبلغ متبقٍ','error'); return; }
+  const payMethod = document.getElementById('artistPayMethod')?.value || a.payment_method || 'تحويل بنكي';
+  const notes = document.getElementById('artistPayNotes')?.value.trim() || 'تسديد كلي';
+  dbRun('UPDATE artists SET collected_amount=?, payment_status=?, payment_method=? WHERE id=?',[s.total,'مدفوع بالكامل',payMethod,id]);
+  dbRun("INSERT INTO artist_payment_logs(artist_id,amount,payment_method,notes,recorded_by,created_at) VALUES(?,?,?,?,?,datetime(\"now\"))",[id,s.remaining,payMethod,notes,currentUser?.id||'system']);
+  autoAddAccountRecord({
+    accountType:'إيراد',
+    category:'تحصيل من صانع محتوى',
+    amount:s.remaining,
+    relatedParty:a.name,
+    paymentMethod:payMethod,
+    status:'مؤكد',
+    notes: notes || `تحصيل كلي من صانع المحتوى ${a.id}`
+  });
+  dbLog('PAY_ARTIST_FULL',`تحصيل كلي ${fmt(s.remaining)} من صانع المحتوى ${a.name} (${id})`);
+  closeModal();
+  showAlert('تم التسديد الكلي ✓');
+  showArtists();
+}
+function showArtists(filter='', tab='list') {
+  setActive('artists');
+  const all = filter
+    ? dbAll("SELECT * FROM artists WHERE name LIKE ? OR artist_type LIKE ? OR nationality LIKE ? ORDER BY id DESC",
+            [`%${filter}%`,`%${filter}%`,`%${filter}%`])
+    : dbAll("SELECT * FROM artists ORDER BY id DESC");
+
+  document.getElementById('mainContent').innerHTML = `
+    <div class="page-header"><h2>🎭 صناع المحتوى</h2><p>${all.length} فنان مسجّل</p></div>
+    <div class="tab-bar">
+      <button class="tab-btn ${tab==='list'?'active':''}" onclick="showArtists('','list')">🎭 قائمة صناع المحتوى</button>
+      <button class="tab-btn ${tab==='add'?'active':''}" onclick="showArtists('','add')">➕ صانع محتوى جديد</button>
+    </div>
+    ${tab==='add' ? `
+      <div class="form-card">
+        <h3>➕ تسجيل صانع محتوى جديد</h3>
+        <div class="fg2">
+          <div class="field"><label>الاسم الكامل</label><input id="aN" placeholder="الاسم الفني الكامل"></div>
+          <div class="field"><label>الفئة</label><select id="aT" onchange="syncArtistPriceFields('a')">${ARTIST_TYPES.map(t=>`<option value="${t}">${t}</option>`).join('')}</select></div>
+          <div class="field"><label>الهاتف</label><input id="aPh" placeholder="07X XXXX XXXX"></div>
+          <div class="field"><label>البريد الإلكتروني</label><input id="aEm" type="email" placeholder="example@mail.com"></div>
+          <div class="field"><label>الجنسية</label><input id="aNat" value="عراقي"></div>
+          <div class="field"><label>المبلغ</label><input id="aSal" type="number" placeholder="0" oninput="syncArtistPriceFields('a')"></div>
+          <div class="field"><label>العملة</label>
+            <select id="aCur" onchange="syncArtistPriceFields('a')">
+              <option value="IQD">دينار عراقي</option>
+              <option value="USD">دولار أمريكي</option>
+            </select>
+          </div>
+          <div class="field"><label>رقم الحساب البنكي</label><input id="aBnk" placeholder="IQ11-XXXX-XXXXXXX"></div>
+          <div class="field"><label>دفع الحساب</label><select id="aPay">${PAYMENT_METHODS.map(m=>`<option value="${m}" ${m==='تحويل بنكي'?'selected':''}>${m}</option>`).join('')}</select></div>
+        </div>
+        <div class="fg2">
+          <div class="field"><label>سعر الصرف (1$ = كم د.ع)</label><input id="aRate" type="number" value="${getExchangeRate()}" oninput="syncArtistPriceFields('a')"></div>
+          <div class="field" style="display:flex;align-items:end"><button class="btn btn-cyan" type="button" onclick="saveArtistRate('a')">💱 تحديث سعر الصرف</button></div>
+        </div>
+        <div id="aTypeNote" style="font-size:13px;color:var(--muted);margin-bottom:10px">${ARTIST_PRICE_NOTE}</div>
+        <div id="aPricePreview" style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:14px;font-size:13px"></div>
+        <button class="btn btn-success" onclick="saveArtist()">✅ تسجيل الفنان</button>
+      </div>
+    ` : `
+      <div class="section-card">
+        <div class="sc-header">
+          <h3>🎭 جميع صناع المحتوى</h3>
+          <input class="search-bar" style="width:250px" placeholder="🔍 بحث..." oninput="showArtists(this.value,'list')" value="${filter}">
+        </div>
+        ${all.length===0 ? '<div class="empty-state"><div class="ei">🎭</div><p>لا يوجد صناع محتوى مسجلون</p></div>'
+          : all.map(a=>{
+              const conCount = dbGet('SELECT COUNT(*) as c FROM contracts WHERE artist_id=?',[a.id])?.c||0;
+              const totalEarned = dbGet('SELECT COALESCE(SUM(agreed_amount),0) as t FROM contracts WHERE artist_id=?',[a.id])?.t||0;
+              const paySummary = getArtistPaymentSummary(a);
+              return `<div class="row">
+                <div style="display:flex;align-items:center;gap:14px;flex:1">
+                  <div class="emp-avatar" style="background:var(--surface2);color:var(--accent2);font-size:28px">🎭</div>
+                  <div class="row-info">
+                    <div class="name">${a.name} <span class="id-badge">${a.id}</span>
+                      <span class="status-dot ${a.active?'dot-on':'dot-off'}"></span></div>
+                    <div class="sub">🎬 ${artistLevelBadge(a.artist_type)} <span class="badge bg-gray">${artistPriceGuideText(a.artist_type)}</span> | 🌍 ${a.nationality||'—'} | 📞 ${a.phone||'—'}</div>
+                    <div class="sub">💰 السعر المُدخل: <strong style="color:var(--accent2)">${fmtCurrency(getArtistStoredAmount(a), getArtistStoredCurrency(a), getArtistStoredCurrency(a)==='USD'?2:0)}</strong> | ما يعادله: <strong style="color:var(--green)">${fmt(a.base_salary)}</strong> | 📋 ${conCount} عقد | إجمالي الأتعاب: <strong style="color:var(--green)">${fmt(totalEarned)}</strong></div>
+                    <div class="sub">💵 الإجمالي: <strong style="color:var(--accent2)">${fmt(paySummary.total)}</strong> | المحصّل: <strong style="color:var(--green)">${fmt(paySummary.paid)}</strong> | المتبقي: <strong style="color:${paySummary.remaining>0?'var(--red)':'var(--green)'}">${fmt(paySummary.remaining)}</strong> | ${paymentStatusBadge(paySummary.status)}</div>
+                  </div>
+                </div>
+                <div class="row-meta">
+                  <button class="btn btn-cyan btn-sm" onclick="openPayArtist('${a.id}')">💵</button>
+                  <button class="btn btn-purple btn-sm" onclick="editArtist('${a.id}')">✏️</button>
+                  <button class="btn btn-danger btn-sm" onclick="deleteArtist('${a.id}')">🗑</button>
+                </div>
+              </div>`;
+            }).join('')}
+      </div>
+    `}
+  `;
+  if (tab==='add') syncArtistPriceFields('a');
+}
+
+function saveArtist() {
+  const name = document.getElementById('aN').value.trim();
+  const type = document.getElementById('aT').value;
+  const ph   = document.getElementById('aPh').value.trim();
+  const em   = document.getElementById('aEm').value.trim();
+  const nat  = document.getElementById('aNat').value.trim();
+  const sal  = parseFloat(document.getElementById('aSal').value)||0;
+  const cur  = document.getElementById('aCur').value;
+  const rate = parseFloat(document.getElementById('aRate').value)||0;
+  const bnk  = document.getElementById('aBnk').value.trim();
+  const pay  = document.getElementById('aPay').value;
+  if (!name) { showAlert('الاسم مطلوب','error'); return; }
+  if (rate <= 0) { showAlert('سعر الصرف غير صحيح','error'); return; }
+  setExchangeRate(rate);
+  const check = validateArtistPricing(type, sal, cur);
+  if (!check.ok) { showAlert(check.msg,'error'); return; }
+  const salaryIQD = convertCurrency(sal, cur, 'IQD');
+  const storedAmount = getArtistRule(type)?.currency === 'FREE' ? 0 : sal;
+  const storedCurrency = getArtistRule(type)?.currency === 'FREE' ? 'FREE' : cur;
+  const id = genArtId();
+  const initialStatus = salaryIQD<=0 ? 'مجاني' : 'غير مدفوع';
+  dbRun('INSERT INTO artists(id,name,artist_type,phone,email,nationality,base_salary,bank_account,payment_method,price_amount,price_currency,collected_amount,payment_status,active,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,1,?)',
+    [id,name,type,ph,em,nat,salaryIQD,bnk,pay,storedAmount,storedCurrency,0,initialStatus,today()]);
+  dbLog('ADD_ARTIST',`صانع محتوى جديد: ${name} (${id})`);
+  showAlert(`تم تسجيل صانع المحتوى ✓${salaryIQD>0 ? ' ويمكن الآن تسديده جزئياً أو كلياً' : ''}`); showArtists('','list');
+}
+
+function editArtist(id) {
+  const a = dbGet('SELECT * FROM artists WHERE id=?',[id]);
+  if (!a) return;
+  const currentCurrency = getArtistStoredCurrency(a) === 'FREE' ? 'IQD' : getArtistStoredCurrency(a);
+  const currentAmount = getArtistStoredCurrency(a) === 'FREE' ? 0 : getArtistStoredAmount(a);
+  openModal(`
+    <h3>✏️ تعديل: ${a.name}</h3>
+    <div class="fg2">
+      <div class="field"><label>الاسم</label><input id="eaN" value="${a.name}"></div>
+      <div class="field"><label>الفئة</label><select id="eaT" onchange="syncArtistPriceFields('ea')">${ARTIST_TYPES.map(t=>`<option value="${t}" ${t===a.artist_type?'selected':''}>${t}</option>`).join('')}</select></div>
+      <div class="field"><label>الهاتف</label><input id="eaPh" value="${a.phone||''}"></div>
+      <div class="field"><label>البريد</label><input id="eaEm" value="${a.email||''}"></div>
+      <div class="field"><label>الجنسية</label><input id="eaNat" value="${a.nationality||''}"></div>
+      <div class="field"><label>المبلغ</label><input id="eaSal" type="number" value="${currentAmount}" oninput="syncArtistPriceFields('ea')"></div>
+      <div class="field"><label>العملة</label>
+        <select id="eaCur" onchange="syncArtistPriceFields('ea')">
+          <option value="IQD" ${currentCurrency==='IQD'?'selected':''}>دينار عراقي</option>
+          <option value="USD" ${currentCurrency==='USD'?'selected':''}>دولار أمريكي</option>
+        </select>
+      </div>
+      <div class="field"><label>رقم الحساب</label><input id="eaBnk" value="${a.bank_account||''}"></div>
+      <div class="field"><label>دفع الحساب</label><select id="eaPay">${PAYMENT_METHODS.map(m=>`<option value="${m}" ${(a.payment_method||'تحويل بنكي')===m?'selected':''}>${m}</option>`).join('')}</select></div>
+      <div class="field"><label>الحالة</label>
+        <select id="eaAc"><option value="1" ${a.active?'selected':''}>✅ نشط</option><option value="0" ${!a.active?'selected':''}>🔒 موقوف</option></select></div>
+    </div>
+    <div class="fg2">
+      <div class="field"><label>سعر الصرف (1$ = كم د.ع)</label><input id="eaRate" type="number" value="${getExchangeRate()}" oninput="syncArtistPriceFields('ea')"></div>
+      <div class="field" style="display:flex;align-items:end"><button class="btn btn-cyan" type="button" onclick="saveArtistRate('ea')">💱 تحديث سعر الصرف</button></div>
+    </div>
+    <div id="eaTypeNote" style="font-size:13px;color:var(--muted);margin:10px 0">${ARTIST_PRICE_NOTE}</div>
+    <div id="eaPricePreview" style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;margin:0 0 14px;font-size:13px"></div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-success" onclick="saveEditArtist('${id}')">💾 حفظ</button>
+      <button class="btn btn-ghost" onclick="closeModal()">إلغاء</button>
+    </div>`);
+  syncArtistPriceFields('ea');
+}
+function saveEditArtist(id) {
+  const name = document.getElementById('eaN').value.trim();
+  const type = document.getElementById('eaT').value;
+  const ph   = document.getElementById('eaPh').value.trim();
+  const em   = document.getElementById('eaEm').value.trim();
+  const nat  = document.getElementById('eaNat').value.trim();
+  const sal  = parseFloat(document.getElementById('eaSal').value)||0;
+  const cur  = document.getElementById('eaCur').value;
+  const rate = parseFloat(document.getElementById('eaRate').value)||0;
+  const bnk  = document.getElementById('eaBnk').value.trim();
+  const pay  = document.getElementById('eaPay').value;
+  const ac   = parseInt(document.getElementById('eaAc').value);
+  if (!name) { showAlert('الاسم مطلوب','error'); return; }
+  if (rate <= 0) { showAlert('سعر الصرف غير صحيح','error'); return; }
+  setExchangeRate(rate);
+  const check = validateArtistPricing(type, sal, cur);
+  if (!check.ok) { showAlert(check.msg,'error'); return; }
+  const salaryIQD = convertCurrency(sal, cur, 'IQD');
+  const storedAmount = getArtistRule(type)?.currency === 'FREE' ? 0 : sal;
+  const storedCurrency = getArtistRule(type)?.currency === 'FREE' ? 'FREE' : cur;
+  const currentArtist = dbGet('SELECT collected_amount FROM artists WHERE id=?',[id]) || {};
+  const currentCollected = Math.min(parseFloat(currentArtist.collected_amount)||0, salaryIQD);
+  const nextStatus = salaryIQD<=0 ? 'مجاني' : (currentCollected<=0 ? 'غير مدفوع' : (currentCollected>=salaryIQD ? 'مدفوع بالكامل' : 'مدفوع جزئياً'));
+  dbRun('UPDATE artists SET name=?,artist_type=?,phone=?,email=?,nationality=?,base_salary=?,bank_account=?,payment_method=?,price_amount=?,price_currency=?,collected_amount=?,payment_status=?,active=? WHERE id=?',
+    [name,type,ph,em,nat,salaryIQD,bnk,pay,storedAmount,storedCurrency,currentCollected,nextStatus,ac,id]);
+  dbLog('EDIT_ARTIST',`تعديل صانع المحتوى: ${name}`);
+  closeModal(); showAlert('تم الحفظ ✓'); showArtists();
+}
+function deleteArtist(id) {
+  const a = dbGet('SELECT name FROM artists WHERE id=?',[id]);
+  if (!confirm(`حذف صانع المحتوى "${a?.name}"؟`)) return;
+  dbRun('DELETE FROM contracts WHERE artist_id=?',[id]);
+  dbRun('DELETE FROM artists WHERE id=?',[id]);
+  dbLog('DELETE_ARTIST',`حذف صانع المحتوى: ${a?.name}`);
+  showAlert('تم الحذف'); showArtists();
+}
+
+// ══════════════════════════════════════════
+//  CONTRACTS
+// ══════════════════════════════════════════
+function showContracts(tab='list') {
+  setActive('contracts');
+  const all = dbAll(`SELECT c.*, a.name as aname, p.title as ptitle FROM contracts c
+    LEFT JOIN artists a ON c.artist_id=a.id LEFT JOIN projects p ON c.project_id=p.id ORDER BY c.id DESC`);
+  const artists  = dbAll('SELECT id,name FROM artists WHERE active=1 ORDER BY name');
+  const projects = dbAll('SELECT id,title FROM projects ORDER BY title');
+
+  document.getElementById('mainContent').innerHTML = `
+    <div class="page-header"><h2>📋 إدارة العقود</h2><p>${all.length} عقد</p></div>
+    <div class="tab-bar">
+      <button class="tab-btn ${tab==='list'?'active':''}" onclick="showContracts('list')">📋 قائمة العقود</button>
+      <button class="tab-btn ${tab==='add'?'active':''}" onclick="showContracts('add')">➕ عقد جديد</button>
+    </div>
+    ${tab==='add' ? `
+      <div class="form-card">
+        <h3>➕ إضافة عقد جديد</h3>
+        <div class="fg2">
+          <div class="field"><label>الفنان</label>
+            <select id="cArt"><option value="">-- اختر صانع المحتوى --</option>${artists.map(a=>`<option value="${a.id}">${a.name}</option>`).join('')}</select></div>
+          <div class="field"><label>العميل</label>
+            <select id="cPrj"><option value="">-- اختر العميل --</option>${projects.map(p=>`<option value="${p.id}">${p.title}</option>`).join('')}</select></div>
+          <div class="field"><label>الدور / المهمة</label><input id="cRole" placeholder="مثال: بطل العمل"></div>
+          <div class="field"><label>المبلغ المتفق عليه (د.ع)</label><input id="cAmount" type="number" placeholder="0"></div>
+          <div class="field"><label>تاريخ العقد</label><input id="cDate" type="date" value="${today()}"></div>
+          <div class="field"><label>تاريخ الانتهاء</label><input id="cEnd" type="date"></div>
+          <div class="field"><label>دفع الحساب</label><select id="cPay">${PAYMENT_METHODS.map(m=>`<option value="${m}" ${m==='تحويل بنكي'?'selected':''}>${m}</option>`).join('')}</select></div>
+        </div>
+        <div class="fg1"><div class="field"><label>ملاحظات</label><textarea id="cNotes" placeholder="أي ملاحظات إضافية..."></textarea></div></div>
+        <button class="btn btn-success" onclick="saveContract()">✅ حفظ العقد</button>
+      </div>
+    ` : `
+      <div class="section-card">
+        <div class="sc-header"><h3>📋 جميع العقود</h3>
+          <span style="font-size:13px;color:var(--muted)">${all.length} عقد</span></div>
+        ${all.length===0 ? '<div class="empty-state"><div class="ei">📋</div><p>لا توجد عقود</p></div>'
+          : all.map(c=>{
+              const rem = Math.max(0,(c.agreed_amount||0)-(c.paid_amount||0));
+              const statusMap = {'نشط':'bg-green','منتهي':'bg-gray','ملغى':'bg-red','قيد التجديد':'bg-yellow'};
+              return `<div class="row">
+                <div class="row-info">
+                  <div class="name">${c.aname||c.artist_id} <span class="id-badge">${c.id}</span></div>
+                  <div class="sub">🎬 ${c.ptitle||c.project_id} | 🎭 ${c.role} | 📅 ${c.contract_date} | 💳 ${c.payment_method||'تحويل بنكي'}</div>
+                  <div class="sub">المبلغ: <strong style="color:var(--accent2)">${fmt(c.agreed_amount)}</strong>
+                    | مدفوع: <strong style="color:var(--green)">${fmt(c.paid_amount)}</strong>
+                    | متبقي: <strong style="color:${rem>0?'var(--red)':'var(--green)'}">${fmt(rem)}</strong></div>
+                </div>
+                <div class="row-meta">
+                  <span class="badge ${statusMap[c.status]||'bg-gray'}">${c.status}</span>
+                  <button class="btn btn-cyan btn-sm" onclick="openPayContract('${c.id}',${c.paid_amount},${c.agreed_amount})">💵</button>
+                  <button class="btn btn-danger btn-sm" onclick="deleteContract('${c.id}')">🗑</button>
+                </div>
+              </div>`;
+            }).join('')}
+      </div>
+    `}
+  `;
+}
+function saveContract() {
+  const art = document.getElementById('cArt').value;
+  const prj = document.getElementById('cPrj').value;
+  const role= document.getElementById('cRole').value.trim();
+  const amt = parseFloat(document.getElementById('cAmount').value)||0;
+  const dat = document.getElementById('cDate').value;
+  const end = document.getElementById('cEnd').value;
+  const pay = document.getElementById('cPay').value;
+  const notes=document.getElementById('cNotes').value.trim();
+  if (!art||!prj||!role) { showAlert('صانع المحتوى والعميل والدور مطلوبة','error'); return; }
+  const id = genConId();
+  dbRun('INSERT INTO contracts(id,artist_id,project_id,role,contract_date,end_date,agreed_amount,paid_amount,payment_method,status,notes) VALUES(?,?,?,?,?,?,?,0,?,?,?)',
+    [id,art,prj,role,dat,end,amt,pay,'نشط',notes]);
+  const artistName = dbGet('SELECT name FROM artists WHERE id=?',[art])?.name || art;
+  const projectTitle = dbGet('SELECT title FROM projects WHERE id=?',[prj])?.title || prj;
+  autoAddAccountRecord({
+    category:'قيمة عقد',
+    amount:amt,
+    relatedParty:`${artistName} / ${projectTitle}`,
+    paymentMethod:pay,
+    notes:`إضافة عقد جديد ${id} — ${role}`
+  });
+  dbLog('ADD_CONTRACT',`عقد جديد: ${id}`);
+  showAlert(`تم إضافة العقد ✓${amt>0 ? ' وتمت إضافته للحسابات' : ''}`); showContracts('list');
+}
+function openPayContract(id, paid, total) {
+  const rem = Math.max(0, total - paid);
+  openModal(`
+    <h3>💵 تسجيل دفعة للعقد ${id}</h3>
+    <div style="background:var(--surface2);border-radius:10px;padding:14px;margin-bottom:16px;font-size:14px">
+      <div>إجمالي العقد: <strong style="color:var(--accent2)">${fmt(total)}</strong></div>
+      <div>المدفوع: <strong style="color:var(--green)">${fmt(paid)}</strong></div>
+      <div>المتبقي: <strong style="color:var(--red)">${fmt(rem)}</strong></div>
+      <div>طريقة الدفع: <strong style="color:var(--accent2)">${dbGet('SELECT payment_method FROM contracts WHERE id=?',[id])?.payment_method || 'تحويل بنكي'}</strong></div>
+    </div>
+    <div class="field"><label>مبلغ الدفعة (د.ع)</label><input id="payAmt" type="number" placeholder="0" max="${rem}"></div>
+    <div style="display:flex;gap:10px;margin-top:16px">
+      <button class="btn btn-success" onclick="savePayContract('${id}',${paid},${total})">✅ تسجيل الدفعة</button>
+      <button class="btn btn-ghost" onclick="closeModal()">إلغاء</button>
+    </div>`);
+}
+function savePayContract(id, paid, total) {
+  const amt = parseFloat(document.getElementById('payAmt').value)||0;
+  if (amt<=0) { showAlert('أدخل مبلغاً صحيحاً','error'); return; }
+  const newPaid = Math.min(paid+amt, total);
+  const actualPaid = Math.max(0, newPaid - paid);
+  const newStatus = newPaid >= total ? 'منتهي' : 'نشط';
+  dbRun('UPDATE contracts SET paid_amount=?,status=? WHERE id=?',[newPaid,newStatus,id]);
+  if (actualPaid > 0) {
+    const c = dbGet('SELECT c.*, a.name as aname, p.title as ptitle FROM contracts c LEFT JOIN artists a ON c.artist_id=a.id LEFT JOIN projects p ON c.project_id=p.id WHERE c.id=?',[id]);
+    autoAddAccountRecord({
+      accountType:'مصروف',
+      category:'دفعة عقد',
+      amount:actualPaid,
+      relatedParty:`${c?.aname || c?.artist_id || ''} / ${c?.ptitle || c?.project_id || ''}`.trim(),
+      paymentMethod:c?.payment_method || 'نقدي',
+      status:'مؤكد',
+      notes:`دفعة مسجلة للعقد ${id}`
+    });
+  }
+  updateFinanceSummary();
+  dbLog('PAY_CONTRACT',`دفعة ${fmt(actualPaid)} للعقد ${id}`);
+  closeModal(); showAlert('تم تسجيل الدفعة ✓'); showContracts();
+}
+function deleteContract(id) {
+  if (!confirm('حذف هذا العقد؟')) return;
+  dbRun('DELETE FROM contracts WHERE id=?',[id]);
+  dbLog('DELETE_CONTRACT',`حذف عقد ${id}`);
+  showAlert('تم الحذف'); showContracts();
+}
+
+// ══════════════════════════════════════════
+//  ACCOUNTS (المصروفات والإيرادات)
+// ══════════════════════════════════════════
+const ACCOUNT_CATEGORIES = {
+  'إيراد': ['إيراد عميل','دفعة عميل','إيراد إعلان','إيراد خدمات إنتاج','إيرادات أخرى'],
+  'مصروف': ['رواتب','دفعة عقد','معدات','مواصلات','إيجار','تسويق','صيانة','ضيافة','مصروف تشغيلي','مصروفات أخرى']
+};
+
+function showAccounts(tab='list', filterMonth='') {
+  setActive('accounts');
+  const month = filterMonth || thisMonth();
+  const records = dbAll(`SELECT * FROM account_records WHERE account_month=? ORDER BY id DESC`, [month]);
+  const totalRevenue = records.filter(r=>r.account_type==='إيراد' && r.status!=='ملغي').reduce((s,r)=>s+(r.amount||0),0);
+  const totalExpenses = records.filter(r=>r.account_type==='مصروف' && r.status!=='ملغي').reduce((s,r)=>s+(r.amount||0),0);
+  const net = totalRevenue - totalExpenses;
+  const months = dbAll('SELECT DISTINCT account_month FROM account_records ORDER BY account_month DESC LIMIT 12').map(r=>r.account_month);
+
+  document.getElementById('mainContent').innerHTML = `
+    <div class="page-header">
+      <h2>💰 حسابات المصروفات والإيرادات</h2>
+      <p>إدارة الواردات والصادرات والحركة المالية — ${month}</p>
+    </div>
+
+    <div class="stats-grid" style="margin-bottom:20px">
+      <div class="stat-card"><div class="stat-icon">🧾</div><div class="stat-info"><div class="lbl">عدد الحركات</div><div class="val">${records.length}</div></div></div>
+      <div class="stat-card"><div class="stat-icon">📈</div><div class="stat-info"><div class="lbl">إجمالي الإيرادات</div><div class="val" style="font-size:14px;color:var(--green)">${fmt(totalRevenue)}</div></div></div>
+      <div class="stat-card"><div class="stat-icon">📉</div><div class="stat-info"><div class="lbl">إجمالي المصروفات</div><div class="val" style="font-size:14px;color:var(--red)">${fmt(totalExpenses)}</div></div></div>
+      <div class="stat-card"><div class="stat-icon">⚖️</div><div class="stat-info"><div class="lbl">الصافي</div><div class="val" style="font-size:14px;color:${net>=0?'var(--green)':'var(--red)'}">${fmt(net)}</div></div></div>
+    </div>
+
+    <div class="tab-bar">
+      <button class="tab-btn ${tab==='list'?'active':''}" onclick="showAccounts('list','${month}')">📋 كشف الحسابات</button>
+      <button class="tab-btn ${tab==='add'?'active':''}" onclick="showAccounts('add','${month}')">➕ إضافة حركة</button>
+      <button class="tab-btn ${tab==='calc'?'active':''}" onclick="showAccounts('calc','${month}')">🧮 حاسبة الصافي</button>
+      <button class="tab-btn ${tab==='reports'?'active':''}" onclick="showAccounts('reports','${month}')">📄 تقارير شهرية PDF</button>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+      <label style="font-size:14px;font-weight:700;color:var(--muted)">📅 الشهر:</label>
+      <input type="month" value="${month}" class="search-bar" style="width:200px" onchange="showAccounts('${tab}',this.value)">
+      ${months.length>0 ? `<span style="font-size:13px;color:var(--muted)">${months.length} شهر محفوظ</span>` : ''}
+    </div>
+
+    ${tab==='add' ? renderAddAccountForm(month) : ''}
+    ${tab==='calc' ? renderAccountsCalc() : ''}
+    ${tab==='reports' ? renderMonthlyReports(month) : ''}
+    ${tab==='list' ? renderAccountsList(records) : ''}
+  `;
+
+  if (tab==='add') refreshCategoryOptions();
+  if (tab==='reports') setTimeout(()=>drawProfitChart('monthlyProfitChart', getMonthlyFinanceData(6)),0);
+}
+
+
+function renderAddAccountForm(month) {
+  return `
+    <div class="form-card">
+      <h3>➕ إضافة حركة مالية — ${month}</h3>
+      <div class="fg2">
+        <div class="field"><label>نوع الحركة</label>
+          <select id="accType" onchange="refreshCategoryOptions()">
+            <option value="إيراد">إيراد</option>
+            <option value="مصروف">مصروف</option>
+          </select></div>
+        <div class="field"><label>الفئة</label><select id="accCategory"></select></div>
+        <div class="field"><label>المبلغ (د.ع)</label><input id="accAmount" type="number" placeholder="0"></div>
+        <div class="field"><label>الجهة المرتبطة</label><input id="accParty" placeholder="عميل / موظف / مورد / جهة"></div>
+        <div class="field"><label>طريقة الدفع</label>
+          <select id="accPayment">
+            <option>نقدي</option>
+            <option>تحويل</option>
+            <option>بطاقة</option>
+            <option>صك</option>
+          </select></div>
+        <div class="field"><label>الحالة</label>
+          <select id="accStatus">
+            <option>مسودة</option>
+            <option>مؤكد</option>
+            <option>ملغي</option>
+          </select></div>
+      </div>
+      <div class="fg1"><div class="field"><label>ملاحظات</label><textarea id="accNotes" placeholder="أي تفاصيل إضافية..."></textarea></div></div>
+      <button class="btn btn-success" onclick="saveAccountRecord()">💾 حفظ الحركة</button>
+    </div>
+  `;
+}
+
+function refreshCategoryOptions() {
+  const type = document.getElementById('accType')?.value || 'إيراد';
+  const sel = document.getElementById('accCategory');
+  if (!sel) return;
+  sel.innerHTML = ACCOUNT_CATEGORIES[type].map(c=>`<option value="${c}">${c}</option>`).join('');
+}
+
+function saveAccountRecord() {
+  const type = document.getElementById('accType').value;
+  const category = document.getElementById('accCategory').value;
+  const amount = parseFloat(document.getElementById('accAmount').value) || 0;
+  const relatedParty = document.getElementById('accParty').value.trim();
+  const paymentMethod = document.getElementById('accPayment').value;
+  const status = document.getElementById('accStatus').value;
+  const notes = document.getElementById('accNotes').value.trim();
+  const month = document.querySelector('input[type="month"]')?.value || thisMonth();
+
+  if (!type || !category || amount <= 0) {
+    showAlert('النوع والفئة والمبلغ الصحيح مطلوبة','error');
+    return;
+  }
+
+  dbRun(`INSERT INTO account_records(account_type,category,amount,related_party,payment_method,account_month,status,notes,recorded_by,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)`,
+    [type,category,amount,relatedParty,paymentMethod,month,status,notes,currentUser.id,today()]);
+  updateFinanceSummary();
+  dbLog('ADD_ACCOUNT_RECORD', `${type} | ${category} | ${fmt(amount)}`);
+  showAlert('تم حفظ الحركة المالية ✓');
+  showAccounts('list', month);
+}
+
+function renderAccountsCalc() {
+  return `
+    <div class="form-card">
+      <h3>🧮 حاسبة صافي الحركة</h3>
+      <p style="color:var(--muted);font-size:14px;margin-bottom:20px">احسب الصافي بين الإيرادات والمصروفات دون حفظ في قاعدة البيانات</p>
+      <div style="background:#0a1a0f;border-radius:12px;padding:20px;margin-bottom:16px">
+        <p style="font-size:15px;font-weight:800;color:var(--green);margin-bottom:14px">➕ الإيرادات</p>
+        <div class="fg2">
+          <div class="field"><label>إيراد 1</label><input id="rev1" type="number" placeholder="0" oninput="liveAccountsCalc()"></div>
+          <div class="field"><label>إيراد 2</label><input id="rev2" type="number" placeholder="0" oninput="liveAccountsCalc()"></div>
+          <div class="field"><label>إيراد 3</label><input id="rev3" type="number" placeholder="0" oninput="liveAccountsCalc()"></div>
+          <div class="field"><label>إيرادات أخرى</label><input id="rev4" type="number" placeholder="0" oninput="liveAccountsCalc()"></div>
+        </div>
+      </div>
+      <div style="background:#1a0a0a;border-radius:12px;padding:20px;margin-bottom:16px">
+        <p style="font-size:15px;font-weight:800;color:var(--red);margin-bottom:14px">➖ المصروفات</p>
+        <div class="fg2">
+          <div class="field"><label>مصروف 1</label><input id="exp1" type="number" placeholder="0" oninput="liveAccountsCalc()"></div>
+          <div class="field"><label>مصروف 2</label><input id="exp2" type="number" placeholder="0" oninput="liveAccountsCalc()"></div>
+          <div class="field"><label>مصروف 3</label><input id="exp3" type="number" placeholder="0" oninput="liveAccountsCalc()"></div>
+          <div class="field"><label>مصروفات أخرى</label><input id="exp4" type="number" placeholder="0" oninput="liveAccountsCalc()"></div>
+        </div>
+      </div>
+      <div class="salary-summary" id="accountsCalcResult">
+        <div class="salary-row"><span>⏳ أدخل البيانات لرؤية النتيجة</span><span></span></div>
+      </div>
+    </div>
+  `;
+}
+
+function liveAccountsCalc() {
+  const g = id => parseFloat(document.getElementById(id)?.value) || 0;
+  const totalRevenue = g('rev1') + g('rev2') + g('rev3') + g('rev4');
+  const totalExpense = g('exp1') + g('exp2') + g('exp3') + g('exp4');
+  const net = totalRevenue - totalExpense;
+
+  document.getElementById('accountsCalcResult').innerHTML = `
+    <div class="salary-row"><span>إجمالي الإيرادات</span><span class="salary-plus">${fmt(totalRevenue)}</span></div>
+    <div class="salary-row"><span>إجمالي المصروفات</span><span class="salary-minus">- ${fmt(totalExpense)}</span></div>
+    <div class="salary-row" style="border-top:2px solid var(--accent);margin-top:8px">
+      <span style="font-size:20px;font-weight:900;color:var(--accent2)">💰 الصافي</span>
+      <span class="salary-total" style="font-size:22px;color:${net>=0?'var(--green)':'var(--red)'}">${fmt(net)}</span>
+    </div>`;
+}
+
+function renderAccountsList(records) {
+  return `
+    <div class="section-card">
+      <div class="sc-header">
+        <h3>📋 كشف المصروفات والإيرادات</h3>
+        <div style="display:flex;gap:10px;align-items:center">
+          <span class="badge bg-green">${records.filter(r=>r.account_type==='إيراد').length} إيراد</span>
+          <span class="badge bg-red">${records.filter(r=>r.account_type==='مصروف').length} مصروف</span>
+        </div>
+      </div>
+      ${records.length===0
+        ? '<div class="empty-state"><div class="ei">💰</div><p>لا توجد حركات مالية لهذا الشهر</p></div>'
+        : records.map(r=>{
+            const typeClass = r.account_type === 'إيراد' ? 'bg-green' : 'bg-red';
+            const statusMap = { 'مؤكد':'bg-green', 'مسودة':'bg-gray', 'ملغي':'bg-red' };
+            return `
+              <div class="row">
+                <div class="row-info" style="flex:1">
+                  <div class="name">${r.category} <span class="id-badge">#${r.id}</span></div>
+                  <div class="sub">${r.account_type} | ${r.related_party || '—'} | ${r.account_month}</div>
+                  <div style="margin-top:6px;display:flex;gap:12px;flex-wrap:wrap;font-size:13px">
+                    <span>المبلغ: <strong style="color:${r.account_type==='إيراد' ? 'var(--green)' : 'var(--red)'}">${fmt(r.amount)}</strong></span>
+                    <span>طريقة الدفع: <strong style="color:var(--accent2)">${r.payment_method || '—'}</strong></span>
+                  </div>
+                </div>
+                <div class="row-meta">
+                  <span class="badge ${typeClass}">${r.account_type}</span>
+                  <span class="badge ${statusMap[r.status] || 'bg-gray'}">${r.status}</span>
+                  <button class="btn btn-purple btn-sm" onclick="openAccountDetail(${r.id})">📊</button>
+                  <button class="btn btn-danger btn-sm" onclick="deleteAccountRecord(${r.id})">🗑</button>
+                </div>
+              </div>`;
+          }).join('')}
+    </div>
+  `;
+}
+
+function openAccountDetail(id) {
+  const r = dbGet(`SELECT * FROM account_records WHERE id=?`, [id]);
+  if (!r) return;
+
+  openModal(`
+    <h3>📊 تفاصيل الحركة المالية</h3>
+    <div style="font-size:14px;color:var(--muted);margin-bottom:16px">${r.account_type} | ${r.account_month}</div>
+    <div class="salary-summary">
+      <div class="salary-row"><span>نوع الحركة</span><span class="${r.account_type === 'إيراد' ? 'salary-plus' : 'salary-minus'}">${r.account_type}</span></div>
+      <div class="salary-row"><span>الفئة</span><span>${r.category}</span></div>
+      <div class="salary-row"><span>المبلغ</span><span class="${r.account_type === 'إيراد' ? 'salary-plus' : 'salary-minus'}">${fmt(r.amount)}</span></div>
+      <div class="salary-row"><span>الجهة المرتبطة</span><span>${r.related_party || '—'}</span></div>
+      <div class="salary-row"><span>طريقة الدفع</span><span>${r.payment_method || '—'}</span></div>
+      <div class="salary-row"><span>الحالة</span><span>${r.status}</span></div>
+    </div>
+    ${r.notes ? `<div style="margin-top:12px;background:var(--surface2);border-radius:8px;padding:12px;font-size:14px;color:var(--muted)">📝 ${r.notes}</div>` : ''}
+    <button class="btn btn-ghost" onclick="closeModal()" style="margin-top:16px">إغلاق</button>
+  `);
+}
+
+function deleteAccountRecord(id) {
+  if (!confirm('حذف هذه الحركة المالية؟')) return;
+  dbRun('DELETE FROM account_records WHERE id=?', [id]);
+  updateFinanceSummary();
+  dbLog('DELETE_ACCOUNT_RECORD', `حذف حركة مالية رقم ${id}`);
+  showAlert('تم الحذف');
+  showAccounts();
+}
+
+// ══════════════════════════════════════════
+//  EMPLOYEES
+// ══════════════════════════════════════════
+function showEmployees(tab='list') {
+  setActive('employees');
+  const emps = dbAll('SELECT * FROM employees ORDER BY id');
+  const activeCount = emps.filter(e=>e.active).length;
+  document.getElementById('mainContent').innerHTML = `
+    <div class="page-header"><h2>👥 إدارة الموظفين</h2>
+      <p>${emps.length} موظف — ${activeCount} نشط</p></div>
+    <div class="tab-bar">
+      <button class="tab-btn ${tab==='list'?'active':''}" onclick="showEmployees('list')">👥 جميع الموظفين</button>
+      <button class="tab-btn ${tab==='add'?'active':''}" onclick="showEmployees('add')">➕ إضافة موظف</button>
+    </div>
+    ${tab==='add' ? renderAddEmpForm() : renderEmpList(emps)}
+  `;
+  if (tab==='add') _addPermSet.clear();
+}
+
+function renderAddEmpForm() {
+  return `
+    <div class="form-card">
+      <h3>➕ إضافة موظف جديد</h3>
+      <div class="fg2">
+        <div class="field"><label>الاسم الكامل</label><input id="eN" placeholder="الاسم الكامل"></div>
+        <div class="field"><label>البريد الإلكتروني</label><input id="eE" type="email" placeholder="name@stars.com"></div>
+        <div class="field"><label>رمز PIN</label><input id="ePw" type="password" inputmode="numeric" placeholder="4 إلى 10 أرقام"></div>
+        <div class="field"><label>رقم الهاتف</label><input id="ePh" placeholder="07X XXXX XXXX"></div>
+        <div class="field"><label>المسمى الوظيفي</label>
+          <select id="eRo"><option value="">-- اختر --</option>
+            ${Object.keys(ROLES).filter(r=>r!=='مدير النظام').map(r=>`<option>${r}</option>`).join('')}</select></div>
+        <div class="field"><label>القسم</label>
+          <select id="eDep"><option value="">-- اختر القسم --</option>
+            ${DEPARTMENTS.map(d=>`<option>${d}</option>`).join('')}</select></div>
+        <div class="field"><label>الراتب الأساسي (د.ع)</label><input id="eSal" type="number" placeholder="0"></div>
+        <div class="field"><label>دفع الحساب</label><select id="ePay">${PAYMENT_METHODS.map(m=>`<option value="${m}" ${m==='تحويل بنكي'?'selected':''}>${m}</option>`).join('')}</select></div>
+      </div>
+      <div class="divider"></div>
+      <p style="font-size:15px;font-weight:800;color:var(--accent2);margin-bottom:4px">🔐 الصلاحيات</p>
+      <div class="perm-grid">
+        ${ALL_PERMS.map(p=>`<div class="perm-item" id="apI-${p.key}" onclick="toggleAddPerm('${p.key}')">
+            <span class="perm-icon-s">${p.icon}</span><span class="perm-label">${p.label}</span>
+            <div class="perm-toggle" id="apT-${p.key}"></div></div>`).join('')}
+      </div>
+      <div style="margin-top:20px;display:flex;gap:10px">
+        <button class="btn btn-success" onclick="saveNewEmp()">✅ حفظ الموظف</button>
+        <button class="btn btn-ghost" onclick="showEmployees('list')">إلغاء</button>
+      </div>
+    </div>`;
+}
+
+function toggleAddPerm(key) {
+  const item=document.getElementById('apI-'+key), tog=document.getElementById('apT-'+key);
+  if(!item)return;
+  if(_addPermSet.has(key)){_addPermSet.delete(key);item.classList.remove('on');tog.textContent='';}
+  else{_addPermSet.add(key);item.classList.add('on');tog.textContent='✓';}
+}
+
+function saveNewEmp() {
+  const name=document.getElementById('eN').value.trim();
+  const email=document.getElementById('eE').value.trim();
+  const pin=normalizePin(document.getElementById('ePw').value);
+  const phone=document.getElementById('ePh').value.trim();
+  const role=document.getElementById('eRo').value;
+  const dept=document.getElementById('eDep').value;
+  const sal=parseFloat(document.getElementById('eSal').value)||0;
+  const pay=document.getElementById('ePay').value;
+  const perms=[..._addPermSet];
+  if(!name||!email||!pin||!role){showAlert('يرجى ملء الحقول الأساسية','error');return;}
+  if(!isValidPin(pin)){showAlert('رمز PIN يجب أن يكون من 4 إلى 10 أرقام','error');return;}
+  if(dbGet('SELECT id FROM employees WHERE email=?',[email])){showAlert('البريد مستخدم مسبقاً','error');return;}
+  if(dbGet('SELECT id FROM employees WHERE pin=?',[pin])){showAlert('رمز PIN مستخدم مسبقاً','error');return;}
+  if(!perms.length){showAlert('حدد صلاحية واحدة على الأقل','error');return;}
+  const id=genEmpId();
+  dbRun('INSERT INTO employees(id,name,email,password,pin,phone,role,department,base_salary,payment_method,permissions,active,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,1,?)',
+    [id,name,email,pin,pin,phone,role,dept,sal,pay,perms.join(','),today()]);
+  autoAddAccountRecord({
+    category:'راتب أساسي موظف',
+    amount:sal,
+    relatedParty:name,
+    paymentMethod:pay,
+    notes:`إضافة موظف جديد ${id} — ${role}`
+  });
+  _addPermSet.clear();
+  dbLog('ADD_EMPLOYEE',`إضافة موظف: ${name} (${id})`);
+  showAlert(`تم إضافة الموظف — ${id} ✓${sal>0 ? ' وتمت إضافته للحسابات' : ''}`);
+  showEmployees('list');
+}
+
+function renderEmpList(emps) {
+  return `
+    <div class="section-card">
+      <div class="sc-header"><h3>👥 جميع الموظفين</h3>
+        <span style="font-size:13px;color:var(--muted)">${emps.length} موظف</span></div>
+      ${emps.map(emp=>{
+        const rc=ROLES[emp.role]||{};
+        const isSelf=emp.id===currentUser.id;
+        const permsArr=(emp.permissions||'').split(',');
+        const permBadges=permsArr.map(pk=>{const p=ALL_PERMS.find(x=>x.key===pk);return p?`<span class="badge bg-gray" style="font-size:11px">${p.icon} ${p.label}</span>`:''}).join('');
+        return `<div class="row" style="align-items:flex-start">
+          <div style="display:flex;align-items:flex-start;gap:14px;flex:1;min-width:0">
+            <div class="emp-avatar" style="background:${rc.bg||'var(--surface2)'};color:${rc.color||'var(--text)'}">
+              ${emp.name.charAt(0)}</div>
+            <div class="row-info" style="flex:1">
+              <div class="name" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                ${emp.name} <span class="id-badge">${emp.id}</span>
+                ${isSelf?'<span class="badge bg-cyan" style="font-size:11px">أنت</span>':''}
+                <span><span class="status-dot ${emp.active?'dot-on':'dot-off'}"></span>
+                  <span style="font-size:13px;color:${emp.active?'var(--green)':'var(--red)'}">${emp.active?'نشط':'موقوف'}</span>
+                </span>
+              </div>
+              <div class="sub">${emp.email} ${emp.phone?'| '+emp.phone:''}</div>
+              ${emp.department?`<div style="font-size:12px;margin-top:3px;color:var(--cyan)">🏢 ${emp.department}</div>`:''}
+              <div style="font-size:13px;margin-top:4px;color:var(--accent2)">💰 الراتب الأساسي: ${fmt(emp.base_salary||0)} | 💳 ${emp.payment_method||'تحويل بنكي'}</div>
+              <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
+                <span class="badge" style="background:${rc.bg||'var(--surface2)'};color:${rc.color||'var(--muted)'};border:1px solid ${rc.border||'var(--border)'}">${emp.role}</span>
+                ${permBadges}
+              </div>
+            </div>
+          </div>
+          ${!isSelf?`<div class="row-meta" style="flex-shrink:0">
+            <button class="btn btn-purple btn-sm" onclick="openEditEmp('${emp.id}')">✏️</button>
+            <button class="btn ${emp.active?'btn-warning':'btn-success'} btn-sm" onclick="toggleEmp('${emp.id}')">${emp.active?'🔒':'✅'}</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteEmp('${emp.id}')">🗑</button>
+          </div>`:''}
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+
+function toggleEmp(id) {
+  const emp=dbGet('SELECT active,name FROM employees WHERE id=?',[id]);
+  if(!emp)return;
+  dbRun('UPDATE employees SET active=? WHERE id=?',[emp.active?0:1,id]);
+  dbLog('TOGGLE_EMP',`${emp.active?'إيقاف':'تفعيل'} موظف: ${emp.name}`);
+  showAlert(emp.active?'تم إيقاف الحساب':'تم تفعيل الحساب ✓');
+  showEmployees('list');
+}
+function deleteEmp(id) {
+  const emp=dbGet('SELECT name FROM employees WHERE id=?',[id]);
+  if(id===currentUser.id){showAlert('لا يمكنك حذف حسابك الخاص','error');return;}
+  if(!confirm(`حذف الموظف "${emp?.name}"؟`))return;
+  dbRun('DELETE FROM employees WHERE id=?',[id]);
+  dbLog('DELETE_EMP',`حذف موظف: ${emp?.name} (${id})`);
+  showAlert('تم حذف الموظف');
+  showEmployees('list');
+}
+
+function openEditEmp(id) {
+  const emp=dbGet('SELECT * FROM employees WHERE id=?',[id]);
+  if(!emp)return;
+  const permsArr=(emp.permissions||'').split(',');
+  openModal(`
+    <h3>✏️ تعديل: ${emp.name}</h3>
+    <div class="fg2">
+      <div class="field"><label>الاسم</label><input id="meN" value="${emp.name}"></div>
+      <div class="field"><label>البريد</label><input id="meE" value="${emp.email}"></div>
+      <div class="field"><label>رمز PIN جديد</label><input id="mePw" type="password" inputmode="numeric" placeholder="اتركه فارغاً للإبقاء"></div>
+      <div class="field"><label>الهاتف</label><input id="mePh" value="${emp.phone||''}"></div>
+      <div class="field"><label>المسمى الوظيفي</label>
+        <select id="meRo">
+          ${Object.keys(ROLES).filter(r=>r!=='مدير النظام').map(r=>`<option ${emp.role===r?'selected':''}>${r}</option>`).join('')}
+        </select></div>
+      <div class="field"><label>القسم</label>
+        <select id="meDep">
+          ${DEPARTMENTS.map(d=>`<option ${d===emp.department?'selected':''}>${d}</option>`).join('')}
+        </select></div>
+      <div class="field"><label>الراتب الأساسي</label><input id="meSal" type="number" value="${emp.base_salary||0}"></div>
+      <div class="field"><label>دفع الحساب</label><select id="mePay">${PAYMENT_METHODS.map(m=>`<option value="${m}" ${(emp.payment_method||'تحويل بنكي')===m?'selected':''}>${m}</option>`).join('')}</select></div>
+      <div class="field"><label>الحالة</label>
+        <select id="meAc"><option value="1" ${emp.active?'selected':''}>✅ نشط</option><option value="0" ${!emp.active?'selected':''}>🔒 موقوف</option></select></div>
+    </div>
+    <div class="divider"></div>
+    <p style="font-size:15px;font-weight:800;color:var(--accent2);margin-bottom:10px">🔐 الصلاحيات</p>
+    <div class="perm-grid">
+      ${ALL_PERMS.map(p=>{const on=permsArr.includes(p.key);
+        return `<div class="perm-item ${on?'on':''}" id="mePI-${p.key}" onclick="toggleModalPerm('${p.key}')">
+          <span class="perm-icon-s">${p.icon}</span><span class="perm-label">${p.label}</span>
+          <div class="perm-toggle" id="mePT-${p.key}">${on?'✓':''}</div></div>`;}).join('')}
+    </div>
+    <div style="margin-top:22px;display:flex;gap:10px">
+      <button class="btn btn-success" onclick="saveEditEmp('${id}')">💾 حفظ</button>
+      <button class="btn btn-ghost" onclick="closeModal()">إلغاء</button>
+    </div>`);
+}
+
+function toggleModalPerm(key) {
+  const item=document.getElementById('mePI-'+key),tog=document.getElementById('mePT-'+key);
+  if(!item)return;
+  const on=item.classList.contains('on');
+  item.classList.toggle('on',!on); tog.textContent=on?'':'✓';
+}
+
+function saveEditEmp(id) {
+  const name=document.getElementById('meN').value.trim();
+  const email=document.getElementById('meE').value.trim();
+  const pin=normalizePin(document.getElementById('mePw').value);
+  const phone=document.getElementById('mePh').value.trim();
+  const role=document.getElementById('meRo').value;
+  const dept=document.getElementById('meDep').value;
+  const sal=parseFloat(document.getElementById('meSal').value)||0;
+  const pay=document.getElementById('mePay').value;
+  const active=parseInt(document.getElementById('meAc').value);
+  const perms=ALL_PERMS.filter(p=>document.getElementById('mePI-'+p.key)?.classList.contains('on')).map(p=>p.key);
+  if(!name||!email){showAlert('الاسم والبريد مطلوبان','error');return;}
+  if(dbGet('SELECT id FROM employees WHERE email=? AND id!=?',[email,id])){showAlert('البريد مستخدم لآخر','error');return;}
+  if(pin && !isValidPin(pin)){showAlert('رمز PIN يجب أن يكون من 4 إلى 10 أرقام','error');return;}
+  if(pin && dbGet('SELECT id FROM employees WHERE pin=? AND id!=?',[pin,id])){showAlert('رمز PIN مستخدم لموظف آخر','error');return;}
+  if(!perms.length){showAlert('صلاحية واحدة على الأقل','error');return;}
+  if(pin) dbRun('UPDATE employees SET name=?,email=?,password=?,pin=?,phone=?,role=?,department=?,base_salary=?,payment_method=?,permissions=?,active=? WHERE id=?',
+    [name,email,pin,pin,phone,role,dept,sal,pay,perms.join(','),active,id]);
+  else dbRun('UPDATE employees SET name=?,email=?,phone=?,role=?,department=?,base_salary=?,payment_method=?,permissions=?,active=? WHERE id=?',
+    [name,email,phone,role,dept,sal,pay,perms.join(','),active,id]);
+  dbLog('EDIT_EMP',`تعديل موظف: ${name} (${id})`);
+  closeModal(); showAlert('تم الحفظ ✓'); showEmployees('list');
+}
+
+// ══════════════════════════════════════════
+//  SQL CONSOLE
+// ══════════════════════════════════════════
+function showSQLConsole() {
+  setActive('sql');
+  const tables=['employees','projects','artists','contracts','account_records','salary_records','db_log'];
+  const schemas=tables.map(t=>{
+    const cols=dbAll(`PRAGMA table_info(${t})`);
+    return {t, cols};
+  });
+  const logRows=dbAll('SELECT * FROM db_log ORDER BY id DESC LIMIT 50');
+
+  document.getElementById('mainContent').innerHTML = `
+    <div class="page-header">
+      <h2>🗄️ قاعدة البيانات </h2>
+      <p>تشغيل استعلامات SQL مباشرةً على قاعدة البيانات</p>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:22px">
+      ${schemas.map(s=>`
+        <div class="section-card">
+          <div class="sc-header"><h3>🗂️ <code style="color:var(--cyan)">${s.t}</code></h3>
+            <span class="badge bg-blue">${dbGet(`SELECT COUNT(*) as c FROM ${s.t}`)?.c||0}</span></div>
+          <div style="padding:10px 16px;display:flex;flex-wrap:wrap;gap:4px">
+            ${s.cols.map(c=>`<span class="schema-badge">${c.name}<span style="color:var(--yellow)"> ${c.type}</span>${c.pk?` <span style="color:var(--green)">PK</span>`:''}</span>`).join('')}
+          </div>
+        </div>`).join('')}
+    </div>
+    <div class="form-card">
+      <h3>⚡ تنفيذ استعلام SQL</h3>
+      <div class="field"><label>أدخل استعلام SQL</label>
+        <textarea id="sqlQuery" placeholder="SELECT * FROM employees"></textarea>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+        <button class="btn btn-success" onclick="runSQL()">▶️ تنفيذ</button>
+        <button class="btn btn-ghost btn-sm" onclick="document.getElementById('sqlQuery').value='SELECT * FROM employees'">موظفون</button>
+        <button class="btn btn-ghost btn-sm" onclick="document.getElementById('sqlQuery').value='SELECT * FROM projects'">عملاء</button>
+        <button class="btn btn-ghost btn-sm" onclick="document.getElementById('sqlQuery').value='SELECT * FROM artists'">فنانون</button>
+        <button class="btn btn-ghost btn-sm" onclick="document.getElementById('sqlQuery').value='SELECT * FROM contracts'">عقود</button>
+        <button class="btn btn-ghost btn-sm" onclick="document.getElementById('sqlQuery').value='SELECT * FROM account_records ORDER BY id DESC'">حسابات</button>
+        <button class="btn btn-ghost btn-sm" onclick="document.getElementById('sqlQuery').value='SELECT * FROM db_log ORDER BY id DESC LIMIT 30'">سجل النشاط</button>
+      </div>
+      <div id="sqlResult"></div>
+    </div>
+    <div class="section-card">
+      <div class="sc-header"><h3>📋 سجل نشاط قاعدة البيانات</h3>
+        <span style="font-size:13px;color:var(--muted)">${logRows.length} حدث</span></div>
+      ${logRows.length===0?'<div class="empty-state"><div class="ei">📋</div><p>لا يوجد سجل</p></div>'
+        :logRows.map(r=>`<div class="row">
+            <div class="row-info"><div class="name">${r.action} <span class="id-badge">${r.user_id||'—'}</span></div>
+              <div class="sub">${r.details||''}</div></div>
+            <span style="font-size:12px;color:var(--muted);white-space:nowrap">${r.ts}</span>
+          </div>`).join('')}
+    </div>`;
+}
+
+function runSQL() {
+  const sql = document.getElementById('sqlQuery').value.trim();
+  if (!sql) return;
+  const resEl = document.getElementById('sqlResult');
+  try {
+    const isSelect = sql.trim().toUpperCase().startsWith('SELECT') || sql.trim().toUpperCase().startsWith('PRAGMA');
+    if (isSelect) {
+      const rows = dbAll(sql);
+      if (!rows.length) { resEl.innerHTML='<div class="sql-output" style="color:var(--yellow)">✅ لا توجد نتائج</div>'; return; }
+      const cols = Object.keys(rows[0]);
+      resEl.innerHTML = `<div style="margin-top:14px;overflow-x:auto">
+        <div style="font-size:13px;color:var(--muted);margin-bottom:8px">✅ ${rows.length} سجل</div>
+        <table class="sql-table"><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead>
+        <tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td>${r[c]===null?'<span style="color:var(--muted)">NULL</span>':r[c]}</td>`).join('')}</tr>`).join('')}</tbody>
+        </table></div>`;
+    } else {
+      DB.run(sql); persistDB();
+      resEl.innerHTML=`<div class="sql-output" style="color:var(--green)">✅ تم التنفيذ بنجاح — ${DB.getRowsModified()} صف متأثر</div>`;
+    }
+  } catch(e) {
+    resEl.innerHTML=`<div class="sql-output" style="color:var(--red)">❌ خطأ: ${e.message}</div>`;
+  }
+}
+
+
+let deferredInstallPrompt = null;
+
+function toggleSidebar(){
+  document.body.classList.toggle('sidebar-open');
+}
+function openSidebar(){ document.body.classList.add('sidebar-open'); }
+function closeSidebar(){ document.body.classList.remove('sidebar-open'); }
+function updateMobileTopbar(section=''){
+  const sub = document.getElementById('mobileTopbarSub');
+  if(!sub) return;
+  const labels = {
+    dashboard:'لوحة التحكم',
+    viewer:'صفحة العرض',
+    projects:'العملاء',
+    artists:'صناع المحتوى',
+    accounts:'الحسابات',
+    employees:'الموظفون',
+    sql:'قاعدة البيانات',
+    contracts:'العقود'
+  };
+  const name = currentUser?.name ? ` — ${currentUser.name}` : '';
+  sub.textContent = (labels[section || activeSection] || 'لوحة النظام') + name;
+}
+function updateInstallButtons(){
+  const canPrompt = !!deferredInstallPrompt;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  ['loginInstallBtn','mobileInstallBtn','sidebarInstallBtn'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.style.display = (canPrompt || isIOS) ? 'inline-flex' : 'none';
+  });
+}
+async function installApp(){
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (deferredInstallPrompt){
+    deferredInstallPrompt.prompt();
+    try { await deferredInstallPrompt.userChoice; } catch(e){}
+    deferredInstallPrompt = null;
+    updateInstallButtons();
+    return;
+  }
+  if (isIOS){
+    openModal(`
+      <h3>📲 تثبيت على iPhone / iPad</h3>
+      <div style="font-size:15px;line-height:1.9;color:var(--text)">
+        افتح الصفحة من <strong>Safari</strong> ثم اضغط زر <strong>المشاركة</strong> وبعدها اختر <strong>إضافة إلى الشاشة الرئيسية</strong>.
+      </div>
+      <div style="margin-top:16px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px;color:var(--muted);font-size:14px">
+        ملاحظة: التثبيت كتطبيق على الجوال يعمل بشكل أفضل عند فتح الملف من رابط HTTPS، وليس من ملف محلي فقط.
+      </div>
+      <button class="btn btn-ghost" onclick="closeModal()" style="margin-top:16px">إغلاق</button>
+    `);
+    return;
+  }
+  showAlert('لإظهار خيار التثبيت على Android افتح النظام من رابط HTTPS داخل المتصفح.','error');
+}
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  updateInstallButtons();
+});
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  updateInstallButtons();
+  showAlert('تم تثبيت التطبيق على الجهاز ✓');
+});
+window.addEventListener('resize', () => {
+  if (window.innerWidth > 900) closeSidebar();
+});
+function injectManifestLink(){
+  try {
+    const manifest = {
+      name: 'نظام مبدعي بغداد',
+      short_name: 'مبدعي بغداد',
+      display: 'standalone',
+      start_url: '.',
+      background_color: '#07080f',
+      theme_color: '#0d1117',
+      lang: 'ar',
+      dir: 'rtl'
+    };
+    const blob = new Blob([JSON.stringify(manifest)], {type:'application/manifest+json'});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = url;
+    document.head.appendChild(link);
+  } catch(e){}
+}
+injectManifestLink();
+setTimeout(updateInstallButtons, 0);
+
+// ══════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════
+initDB().catch(e => {
+  document.getElementById('loadingScreen').innerHTML =
+    `<div style="color:var(--red);font-size:18px;font-weight:700">❌ فشل تهيئة قاعدة البيانات<br><small style="color:var(--muted)">${e.message}</small></div>`;
+});
+</script>
+</body>
+</html>
